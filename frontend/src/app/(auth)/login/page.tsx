@@ -82,7 +82,7 @@ export default function LoginPage() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="admin@newsroom.local"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -110,15 +110,6 @@ export default function LoginPage() {
                 {loginMutation.isPending ? "Signing in..." : "Sign in"}
               </Button>
             </form>
-
-            <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-              <p className="font-medium text-slate-800">
-                Development Bootstrap Credentials
-              </p>
-              <p className="mt-0.5 font-mono">
-                admin@newsroom.local / ChangeMe123!
-              </p>
-            </div>
           </CardContent>
         </Card>
       </div>

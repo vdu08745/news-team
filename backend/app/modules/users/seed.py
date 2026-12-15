@@ -73,21 +73,25 @@ async def seed_rbac_and_admin(session: AsyncSession) -> None:
                 session.add(RolePermission(role_id=role.id, permission_id=perm.id))
                 existing_links.add((role.id, perm.id))
 
-    # 3. Seed bootstrap admin user
+    # 3. Seed bootstrap admin user (only when configured in environment/.env)
     admin_email = settings.bootstrap_admin_email.strip().lower()
-    admin_user = (
-        await session.execute(select(User).where(User.email == admin_email))
-    ).scalar_one_or_none()
-    if admin_user is None:
-        admin_user = User(
-            email=admin_email,
-            full_name=settings.bootstrap_admin_name,
-            password_hash=hash_password(settings.bootstrap_admin_password),
-            is_active=True,
-            is_superuser=True,
-        )
-        session.add(admin_user)
-        logger.info("seeded_bootstrap_admin", email=admin_email)
+    admin_password = settings.bootstrap_admin_password
+    if not admin_email or not admin_password:
+        logger.info("bootstrap_admin_skipped", reason="missing_env_credentials")
+    else:
+        admin_user = (
+            await session.execute(select(User).where(User.email == admin_email))
+        ).scalar_one_or_none()
+        if admin_user is None:
+            admin_user = User(
+                email=admin_email,
+                full_name=settings.bootstrap_admin_name,
+                password_hash=hash_password(admin_password),
+                is_active=True,
+                is_superuser=True,
+            )
+            session.add(admin_user)
+            logger.info("seeded_bootstrap_admin", email=admin_email)
 
     await session.commit()
 

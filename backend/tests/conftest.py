@@ -13,6 +13,8 @@ from sqlalchemy.ext.asyncio import (
 os.environ.setdefault("REDIS_URL", "")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "true")
 os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("BOOTSTRAP_ADMIN_EMAIL", "test-admin@example.com")
+os.environ.setdefault("BOOTSTRAP_ADMIN_PASSWORD", "TestPassword123!")
 
 from app.core.config import get_settings
 from app.core.database import Base, get_db

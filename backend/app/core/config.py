@@ -32,9 +32,9 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
 
-    # Bootstrap admin
-    bootstrap_admin_email: str = "admin@newsroom.local"
-    bootstrap_admin_password: str = "ChangeMe123!"
+    # Bootstrap admin (configured via .env)
+    bootstrap_admin_email: str = ""
+    bootstrap_admin_password: str = ""
     bootstrap_admin_name: str = "Newsroom Admin"
 
     # Database
