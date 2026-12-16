@@ -54,7 +54,7 @@ export function DashboardOverview() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Newsroom Dashboard
           </h1>
         </div>
@@ -86,17 +86,17 @@ export function DashboardOverview() {
         <Card>
           <CardContent className="flex items-center justify-between py-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-muted-foreground">
                 Accessible Projects
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-foreground">
                 {projects.length}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {activeProject ? `Active: ${activeProject.name}` : "None active"}
               </p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-primary">
               <FolderKanban className="h-5 w-5" />
             </div>
           </CardContent>
@@ -105,13 +105,13 @@ export function DashboardOverview() {
         <Card>
           <CardContent className="flex items-center justify-between py-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-muted-foreground">
                 Project Channels
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-foreground">
                 {activeProjectId ? channels.length : "—"}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Output streams configured
               </p>
             </div>
@@ -124,13 +124,13 @@ export function DashboardOverview() {
         <Card>
           <CardContent className="flex items-center justify-between py-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-muted-foreground">
                 Assigned Team
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-foreground">
                 {activeProjectId ? members.length : "—"}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Project-scoped role bindings
               </p>
             </div>
@@ -143,10 +143,10 @@ export function DashboardOverview() {
         <Card>
           <CardContent className="flex items-center justify-between py-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-muted-foreground">
                 Effective Permissions
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-foreground">
                 {permissions.size}
               </p>
               <div className="mt-1 flex flex-wrap gap-1">
@@ -167,7 +167,7 @@ export function DashboardOverview() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-indigo-600" />
+              <Activity className="h-4 w-4 text-primary" />
               Backend Readiness (/health/ready)
             </CardTitle>
             <CardDescription>
@@ -176,7 +176,7 @@ export function DashboardOverview() {
           </CardHeader>
           <CardContent className="space-y-3">
             {healthQuery.isLoading ? (
-              <p className="text-xs text-slate-500">Checking services...</p>
+              <p className="text-xs text-muted-foreground">Checking services...</p>
             ) : healthQuery.isError ? (
               <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
                 Could not reach backend `/health/ready`. Verify the FastAPI
@@ -190,9 +190,9 @@ export function DashboardOverview() {
                     return (
                       <div
                         key={service}
-                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5"
+                        className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-3 py-2.5"
                       >
-                        <span className="text-xs font-semibold uppercase text-slate-700">
+                        <span className="text-xs font-semibold uppercase text-foreground/90">
                           {service}
                         </span>
                         <Badge variant={ok ? "success" : "danger"}>
@@ -230,12 +230,12 @@ export function DashboardOverview() {
           </CardHeader>
           <CardContent>
             {!activeProject ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 No project selected. Visit Projects to create your first newsroom
                 brand.
               </p>
             ) : channels.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 No channels added yet for {activeProject.name}.
               </p>
             ) : (
@@ -243,15 +243,15 @@ export function DashboardOverview() {
                 {channels.slice(0, 4).map((channel) => (
                   <div
                     key={channel.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-foreground">
                         {channel.name}
                       </span>
                       <PlatformBadge platform={channel.platform} />
                     </div>
-                    <div className="flex items-center gap-2 text-slate-500">
+                    <div className="flex items-center gap-2 text-muted-foreground">
                       <span className="font-mono">
                         {channel.default_aspect_ratio}
                       </span>
@@ -269,7 +269,7 @@ export function DashboardOverview() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-indigo-600" />
+            <Layers className="h-4 w-4 text-primary" />
             Newsroom Modules &amp; Roadmap
           </CardTitle>
           <CardDescription>
@@ -284,17 +284,17 @@ export function DashboardOverview() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group rounded-lg border border-slate-200 p-3.5 transition-colors hover:border-indigo-300 hover:bg-indigo-50/40"
+                  className="group rounded-lg border border-border p-3.5 transition-colors hover:border-primary/40 hover:bg-muted/50"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 group-hover:text-indigo-700">
+                    <span className="text-sm font-semibold text-foreground group-hover:text-primary">
                       {item.label}
                     </span>
                     <Badge variant={item.phase === 1 ? "success" : "neutral"}>
                       {item.phase === 1 ? "Live" : `Phase ${item.phase}`}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {item.description}
                   </p>
                 </Link>

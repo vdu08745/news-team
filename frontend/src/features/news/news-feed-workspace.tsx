@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useArticlesList } from "@/features/news/hooks";
 import { useSourcesList } from "@/features/sources/hooks";
 import { useActiveProject } from "@/hooks/use-auth";
@@ -52,7 +52,7 @@ export function NewsFeedWorkspace() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight">
           News Feed
         </h1>
       </div>
@@ -70,7 +70,7 @@ export function NewsFeedWorkspace() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => {
@@ -81,7 +81,7 @@ export function NewsFeedWorkspace() {
                   className="h-8 w-60 pl-8 text-xs"
                 />
               </div>
-              <Select
+              <NativeSelect
                 value={sourceId}
                 onChange={(e) => {
                   setSourceId(e.target.value);
@@ -95,7 +95,7 @@ export function NewsFeedWorkspace() {
                     {s.name}
                   </option>
                 ))}
-              </Select>
+              </NativeSelect>
             </div>
           </div>
         </CardHeader>
@@ -115,12 +115,12 @@ export function NewsFeedWorkspace() {
             </div>
           ) : (
             <>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-border">
                 {articles.map((article) => (
                   <div
                     key={article.id}
                     onClick={() => setSelectedArticle(article)}
-                    className="flex cursor-pointer flex-col gap-2 px-5 py-4 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-start sm:justify-between"
+                    className="flex cursor-pointer flex-col gap-2 px-5 py-4 transition-colors hover:bg-muted/50 sm:flex-row sm:items-start sm:justify-between"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -133,21 +133,21 @@ export function NewsFeedWorkspace() {
                           <Badge variant="neutral">Pending Vector</Badge>
                         )}
                         {article.author ? (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted-foreground">
                             by {article.author}
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-foreground">
                         {article.title}
                       </h3>
                       {article.excerpt ? (
-                        <p className="line-clamp-2 text-xs text-slate-600">
+                        <p className="line-clamp-2 text-xs text-muted-foreground">
                           {article.excerpt}
                         </p>
                       ) : null}
                     </div>
-                    <div className="shrink-0 text-right text-xs text-slate-500">
+                    <div className="shrink-0 text-right text-xs text-muted-foreground">
                       <div>
                         {formatDateTime(
                           article.published_at ?? article.fetched_at
@@ -194,25 +194,25 @@ export function NewsFeedWorkspace() {
           <div className="space-y-4 text-sm">
             {selectedArticle.excerpt ? (
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Permitted Excerpt
                 </div>
-                <p className="mt-1 rounded-lg bg-slate-50 p-3 text-slate-700">
+                <p className="mt-1 rounded-lg bg-muted/40 p-3 text-foreground/90">
                   {selectedArticle.excerpt}
                 </p>
               </div>
             ) : null}
             {selectedArticle.ai_summary ? (
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   AI Neutral Summary
                 </div>
-                <p className="mt-1 rounded-lg border border-sky-100 bg-sky-50/50 p-3 text-slate-700">
+                <p className="mt-1 rounded-lg border border-sky-100 bg-sky-50/50 p-3 text-foreground/90">
                   {selectedArticle.ai_summary}
                 </p>
               </div>
             ) : null}
-            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
               <span className="truncate font-mono">
                 hash: {selectedArticle.url_hash.slice(0, 16)}…
               </span>

@@ -27,7 +27,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   useAuditLogsList,
   useCreateUser,
@@ -69,60 +78,53 @@ export function SettingsWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Settings &amp; Governance
           </h1>
         </div>
-
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
-          {canReadUsers ? (
-            <button
-              type="button"
-              onClick={() => setActiveTab("users")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                activeTab === "users"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              Users
-            </button>
-          ) : null}
-          {canReadRoles ? (
-            <button
-              type="button"
-              onClick={() => setActiveTab("roles")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                activeTab === "roles"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" />
-              Roles &amp; RBAC
-            </button>
-          ) : null}
-          {canReadAudit ? (
-            <button
-              type="button"
-              onClick={() => setActiveTab("audit")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                activeTab === "audit"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <History className="h-3.5 w-3.5" />
-              Audit Logs
-            </button>
-          ) : null}
-        </div>
       </div>
 
-      {activeTab === "users" && canReadUsers ? <UsersPanel /> : null}
-      {activeTab === "roles" && canReadRoles ? <RolesPanel /> : null}
-      {activeTab === "audit" && canReadAudit ? <AuditLogsPanel /> : null}
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as SettingsTab)}
+        className="gap-4"
+      >
+        <TabsList>
+          {canReadUsers ? (
+            <TabsTrigger value="users">
+              <Users />
+              Users
+            </TabsTrigger>
+          ) : null}
+          {canReadRoles ? (
+            <TabsTrigger value="roles">
+              <Shield />
+              Roles &amp; RBAC
+            </TabsTrigger>
+          ) : null}
+          {canReadAudit ? (
+            <TabsTrigger value="audit">
+              <History />
+              Audit logs
+            </TabsTrigger>
+          ) : null}
+        </TabsList>
+        {canReadUsers ? (
+          <TabsContent value="users">
+            <UsersPanel />
+          </TabsContent>
+        ) : null}
+        {canReadRoles ? (
+          <TabsContent value="roles">
+            <RolesPanel />
+          </TabsContent>
+        ) : null}
+        {canReadAudit ? (
+          <TabsContent value="audit">
+            <AuditLogsPanel />
+          </TabsContent>
+        ) : null}
+      </Tabs>
     </div>
   );
 }
@@ -166,7 +168,7 @@ function UsersPanel() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               aria-label="Search users"
               placeholder="Search name or email..."
@@ -179,7 +181,7 @@ function UsersPanel() {
             />
           </div>
 
-          <Select
+          <NativeSelect
             aria-label="Filter users by status"
             className="h-8 w-32 text-xs"
             value={statusFilter}
@@ -191,7 +193,7 @@ function UsersPanel() {
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
-          </Select>
+          </NativeSelect>
 
           {canWriteUsers ? (
             <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -221,44 +223,44 @@ function UsersPanel() {
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-5 py-3 font-medium">User</th>
-                  <th className="px-5 py-3 font-medium">Privilege</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Last Login</th>
+            <Table>
+              <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
+                <TableRow>
+                  <TableHead className="px-5 py-3 font-medium">User</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">Privilege</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">Status</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">Last Login</TableHead>
                   {canWriteUsers ? (
-                    <th className="px-5 py-3 text-right font-medium">
+                    <TableHead className="px-5 py-3 text-right font-medium">
                       Actions
-                    </th>
+                    </TableHead>
                   ) : null}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3">
-                      <p className="font-medium text-slate-900">
+                  <TableRow key={user.id} className="hover:bg-muted/50">
+                    <TableCell className="whitespace-normal px-5 py-3">
+                      <p className="font-medium text-foreground">
                         {user.full_name}
                       </p>
-                      <p className="text-xs text-slate-500">{user.email}</p>
-                    </td>
-                    <td className="px-5 py-3">
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-5 py-3">
                       {user.is_superuser ? (
                         <Badge variant="purple">Superuser</Badge>
                       ) : (
                         <Badge variant="neutral">Standard</Badge>
                       )}
-                    </td>
-                    <td className="px-5 py-3">
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-5 py-3">
                       <ActiveBadge active={user.is_active} />
-                    </td>
-                    <td className="px-5 py-3 text-xs text-slate-500">
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-5 py-3 text-xs text-muted-foreground">
                       {formatDateTime(user.last_login_at)}
-                    </td>
+                    </TableCell>
                     {canWriteUsers ? (
-                      <td className="px-5 py-3 text-right">
+                      <TableCell className="whitespace-normal px-5 py-3 text-right">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -267,12 +269,12 @@ function UsersPanel() {
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
                         </Button>
-                      </td>
+                      </TableCell>
                     ) : null}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {usersQuery.data ? (
@@ -320,7 +322,7 @@ function RolesPanel() {
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
                   <RoleBadge role={role.name} />
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {role.permissions.length} permissions
                   </span>
                 </div>
@@ -334,7 +336,7 @@ function RolesPanel() {
                     <span
                       key={perm.id}
                       title={perm.description ?? perm.code}
-                      className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-700"
+                      className="rounded border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground/90"
                     >
                       {perm.code}
                     </span>
@@ -386,7 +388,7 @@ function AuditLogsPanel() {
             }}
           />
           {activeProjectId ? (
-            <label className="flex items-center gap-1.5 text-xs text-slate-700">
+            <label className="flex items-center gap-1.5 text-xs text-foreground/90">
               <input
                 type="checkbox"
                 checked={scopeToProject}
@@ -394,7 +396,7 @@ function AuditLogsPanel() {
                   setScopeToProject(e.target.checked);
                   setPage(1);
                 }}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                className="h-3.5 w-3.5 rounded border-border text-primary"
               />
               Current project only
             </label>
@@ -424,46 +426,46 @@ function AuditLogsPanel() {
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Timestamp</th>
-                  <th className="px-4 py-3 font-medium">Action</th>
-                  <th className="px-4 py-3 font-medium">Resource</th>
-                  <th className="px-4 py-3 font-medium">IP / Request ID</th>
-                  <th className="px-4 py-3 font-medium">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+            <Table>
+              <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
+                <TableRow>
+                  <TableHead className="px-4 py-3 font-medium">Timestamp</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">Action</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">Resource</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">IP / Request ID</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">Details</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {logs.map((entry) => (
-                  <tr key={entry.id} className="align-top hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                  <TableRow key={entry.id} className="align-top hover:bg-muted/50">
+                    <TableCell className="whitespace-normal whitespace-nowrap px-4 py-3 text-muted-foreground">
                       {formatDateTime(entry.created_at)}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-semibold text-slate-900">
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-4 py-3 font-mono font-semibold text-foreground">
                       {entry.action}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-4 py-3 text-foreground/90">
                       <span className="font-medium">{entry.resource_type}</span>
                       {entry.resource_id ? (
-                        <p className="font-mono text-[11px] text-slate-500">
+                        <p className="font-mono text-[11px] text-muted-foreground">
                           {entry.resource_id.slice(0, 8)}...
                         </p>
                       ) : null}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-500">
+                    </TableCell>
+                    <TableCell className="whitespace-normal px-4 py-3 font-mono text-[11px] text-muted-foreground">
                       <div>{entry.ip_address ?? "—"}</div>
                       {entry.request_id ? <div>{entry.request_id}</div> : null}
-                    </td>
-                    <td className="max-w-xs px-4 py-3 font-mono text-[11px] text-slate-600">
+                    </TableCell>
+                    <TableCell className="whitespace-normal max-w-xs px-4 py-3 font-mono text-[11px] text-muted-foreground">
                       {Object.keys(entry.details).length > 0
                         ? JSON.stringify(entry.details)
                         : "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {logsQuery.data ? (
@@ -586,21 +588,21 @@ function UserFormModal({
         </div>
 
         <div className="flex flex-col gap-2 pt-1">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-foreground/90">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 rounded border-border text-primary"
             />
             Account active
           </label>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-foreground/90">
             <input
               type="checkbox"
               checked={isSuperuser}
               onChange={(e) => setIsSuperuser(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 rounded border-border text-primary"
             />
             Global Superuser (full platform ADMIN privileges)
           </label>

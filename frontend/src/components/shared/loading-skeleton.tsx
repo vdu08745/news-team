@@ -1,12 +1,6 @@
-import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn("animate-pulse rounded-md bg-slate-200/80", className)}
-    />
-  );
-}
+export { Skeleton };
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (

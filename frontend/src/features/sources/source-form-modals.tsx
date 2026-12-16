@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   useCreateSource,
   useDiscoverSource,
@@ -168,14 +168,14 @@ function SourceFields({
           readOnly={lockUrl}
           value={values.url}
           onChange={(e) => onChange({ url: e.target.value })}
-          className={cn("mt-1 font-mono text-xs", lockUrl && "bg-slate-50 text-slate-600")}
+          className={cn("mt-1 font-mono text-xs", lockUrl && "bg-muted/40 text-muted-foreground")}
         />
       </div>
 
       <div className="grid grid-cols-3 gap-3">
         <div>
           <Label htmlFor="source-type">Source type</Label>
-          <Select
+          <NativeSelect
             id="source-type"
             value={values.sourceType}
             onChange={(e) => onChange({ sourceType: e.target.value as SourceType })}
@@ -186,7 +186,7 @@ function SourceFields({
                 {SOURCE_TYPE_LABELS[t]}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </div>
         <div>
           <Label htmlFor="source-interval">Check every (min)</Label>
@@ -217,10 +217,10 @@ function SourceFields({
       </div>
 
       {showAdvanced ? (
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/40 p-3">
           <div>
             <Label htmlFor="source-platform">Platform</Label>
-            <Select
+            <NativeSelect
               id="source-platform"
               value={values.platform}
               onChange={(e) => onChange({ platform: e.target.value as SourcePlatform })}
@@ -231,11 +231,11 @@ function SourceFields({
                   {p}
                 </option>
               ))}
-            </Select>
+            </NativeSelect>
           </div>
           <div>
             <Label htmlFor="source-method">Collection method</Label>
-            <Select
+            <NativeSelect
               id="source-method"
               value={values.collectionMethod}
               onChange={(e) =>
@@ -248,9 +248,9 @@ function SourceFields({
                   {m}
                 </option>
               ))}
-            </Select>
+            </NativeSelect>
           </div>
-          <p className="col-span-2 text-[11px] text-slate-500">
+          <p className="col-span-2 text-[11px] text-muted-foreground">
             {METHOD_HINTS[values.collectionMethod]}
           </p>
         </div>
@@ -378,7 +378,7 @@ export function AddSourceModal({
           <ErrorBanner error={discover.error} />
 
           {discover.isPending ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Looking for RSS feeds, sitemaps, and social profiles. This can take up to
               30 seconds for sites without RSS or slow sites.
             </p>
@@ -388,11 +388,11 @@ export function AddSourceModal({
             <DiscoveryResults result={result} onChoose={chooseCandidate} />
           ) : null}
 
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-between border-t border-border pt-3">
             <button
               type="button"
               onClick={enterManually}
-              className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline"
+              className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
             >
               Skip detection and enter details manually
             </button>
@@ -418,19 +418,19 @@ export function AddSourceModal({
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline"
+              className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
             >
               {showAdvanced ? "Hide advanced settings" : "Show advanced settings"}
             </button>
           ) : null}
 
           {projectId ? (
-            <label className="flex items-center gap-2 text-xs text-slate-600">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input
                 type="checkbox"
                 checked={scopeToProject}
                 onChange={(e) => setScopeToProject(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-border"
               />
               Only for the current project (unchecked = shared across the organization)
             </label>
@@ -489,8 +489,8 @@ function DiscoveryResults({
   return (
     <div className="space-y-3">
       {result.site_name ? (
-        <div className="text-xs text-slate-500">
-          Results for <span className="font-medium text-slate-800">{result.site_name}</span>
+        <div className="text-xs text-muted-foreground">
+          Results for <span className="font-medium text-foreground">{result.site_name}</span>
           {result.candidates.length > 1
             ? ` (${result.candidates.length} options, best first)`
             : ""}
@@ -514,14 +514,14 @@ function DiscoveryResults({
             onClick={() => onChoose(c)}
             className={cn(
               "group w-full cursor-pointer rounded-lg border p-3 text-left transition hover:border-sky-400 hover:bg-sky-50/40",
-              idx === 0 ? "border-sky-300" : "border-slate-200"
+              idx === 0 ? "border-sky-300" : "border-border"
             )}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-slate-500">{kindIcon(c.kind)}</span>
-                  <span className="font-medium text-slate-900">{c.suggested_name}</span>
+                  <span className="text-muted-foreground">{kindIcon(c.kind)}</span>
+                  <span className="font-medium text-foreground">{c.suggested_name}</span>
                   <Badge variant={c.kind === "SOCIAL" ? "warning" : "info"}>
                     {kindLabel(c.kind)}
                   </Badge>
@@ -530,24 +530,24 @@ function DiscoveryResults({
                   ) : null}
                   {c.already_added ? <Badge variant="neutral">Already added</Badge> : null}
                 </div>
-                <div className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
+                <div className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
                   {c.url}
                 </div>
                 {c.auto_collect ? (
-                  <div className="mt-1 text-[11px] text-slate-600">
+                  <div className="mt-1 text-[11px] text-muted-foreground">
                     {c.item_count} items • latest {formatDateTime(c.latest_published_at)} •
                     suggested check every {Math.round(c.polling_interval_sec / 60)} min
                   </div>
                 ) : null}
               </div>
-              <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 group-hover:text-sky-500" />
+              <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
             </div>
 
             {c.preview.length > 0 ? (
-              <ul className="mt-2 space-y-0.5 border-t border-slate-100 pt-2">
+              <ul className="mt-2 space-y-0.5 border-t border-border pt-2">
                 {c.preview.slice(0, 3).map((p) => (
-                  <li key={p.url} className="flex gap-2 text-[11px] text-slate-600">
-                    <span className="shrink-0 tabular-nums text-slate-400">
+                  <li key={p.url} className="flex gap-2 text-[11px] text-muted-foreground">
+                    <span className="shrink-0 tabular-nums text-muted-foreground">
                       {p.published_at
                         ? new Date(p.published_at).toLocaleTimeString(undefined, {
                             hour: "2-digit",

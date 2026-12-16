@@ -33,7 +33,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   useAssignProjectMember,
   useCreateChannel,
@@ -103,7 +111,7 @@ export function ProjectsWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Projects &amp; Channels
           </h1>
         </div>
@@ -127,7 +135,7 @@ export function ProjectsWorkspace() {
         <Card className="xl:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FolderKanban className="h-4 w-4 text-indigo-600" />
+              <FolderKanban className="h-4 w-4 text-primary" />
               Newsroom Projects
             </CardTitle>
             <CardDescription>
@@ -158,7 +166,7 @@ export function ProjectsWorkspace() {
             </CardContent>
           ) : (
             <>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-border">
                 {projects.map((project) => {
                   const isSelected = project.id === selectedProjectId;
                   const isActiveWorkspace = project.id === activeProjectId;
@@ -167,13 +175,13 @@ export function ProjectsWorkspace() {
                       key={project.id}
                       onClick={() => setSelectedProjectId(project.id)}
                       className={`cursor-pointer px-5 py-4 transition-colors ${
-                        isSelected ? "bg-indigo-50/70" : "hover:bg-slate-50"
+                        isSelected ? "bg-muted" : "hover:bg-muted/50"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-sm font-semibold text-slate-900">
+                            <span className="truncate text-sm font-semibold text-foreground">
                               {project.name}
                             </span>
                             <ActiveBadge active={project.is_active} />
@@ -181,11 +189,11 @@ export function ProjectsWorkspace() {
                               <Badge variant="purple">Current Context</Badge>
                             ) : null}
                           </div>
-                          <p className="mt-0.5 font-mono text-xs text-slate-500">
+                          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                             /{project.slug} · lang: {project.default_language}
                           </p>
                           {project.description ? (
-                            <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
+                            <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
                               {project.description}
                             </p>
                           ) : null}
@@ -254,14 +262,14 @@ export function ProjectsWorkspace() {
                   </CardDescription>
                 </div>
 
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="inline-flex rounded-lg border border-border bg-muted p-1">
                   <button
                     type="button"
                     onClick={() => setDetailTab("channels")}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       detailTab === "channels"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Tv className="h-3.5 w-3.5" />
@@ -272,8 +280,8 @@ export function ProjectsWorkspace() {
                     onClick={() => setDetailTab("members")}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       detailTab === "members"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Users className="h-3.5 w-3.5" />
@@ -327,7 +335,7 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Output channels define platform target, aspect ratio, and default
           duration.
         </p>
@@ -355,42 +363,42 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
           description="Add a YouTube, TikTok, Facebook, Instagram, or generic output channel for this project."
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Channel</th>
-                <th className="px-4 py-2.5 font-medium">Platform</th>
-                <th className="px-4 py-2.5 font-medium">Aspect</th>
-                <th className="px-4 py-2.5 font-medium">Duration</th>
-                <th className="px-4 py-2.5 font-medium">Status</th>
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <Table>
+            <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
+              <TableRow>
+                <TableHead className="px-4 py-2.5 font-medium">Channel</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Platform</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Aspect</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Duration</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Status</TableHead>
                 {canWrite ? (
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <TableHead className="px-4 py-2.5 text-right font-medium">
                     Actions
-                  </th>
+                  </TableHead>
                 ) : null}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {channels.map((channel) => (
-                <tr key={channel.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-medium text-slate-900">
+                <TableRow key={channel.id} className="hover:bg-muted/50">
+                  <TableCell className="whitespace-normal px-4 py-3 font-medium text-foreground">
                     {channel.name}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3">
                     <PlatformBadge platform={channel.platform} />
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3 font-mono text-xs text-muted-foreground">
                     {channel.default_aspect_ratio}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
                     {channel.default_duration_sec}s
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3">
                     <ActiveBadge active={channel.is_active} />
-                  </td>
+                  </TableCell>
                   {canWrite ? (
-                    <td className="px-4 py-3 text-right">
+                    <TableCell className="whitespace-normal px-4 py-3 text-right">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -399,12 +407,12 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
                         <Edit3 className="h-3.5 w-3.5" />
                         Edit
                       </Button>
-                    </td>
+                    </TableCell>
                   ) : null}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -438,7 +446,7 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Assign newsroom roles scoped specifically to this project.
         </p>
         {canManage ? (
@@ -471,39 +479,39 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
           description="Assign researchers, writers, editors, reviewers, or publishers to collaborate on this project."
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Member</th>
-                <th className="px-4 py-2.5 font-medium">Role</th>
-                <th className="px-4 py-2.5 font-medium">Assigned</th>
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <Table>
+            <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
+              <TableRow>
+                <TableHead className="px-4 py-2.5 font-medium">Member</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Role</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">Assigned</TableHead>
                 {canManage ? (
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <TableHead className="px-4 py-2.5 text-right font-medium">
                     Remove
-                  </th>
+                  </TableHead>
                 ) : null}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {members.map((member) => (
-                <tr key={member.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">
+                <TableRow key={member.id} className="hover:bg-muted/50">
+                  <TableCell className="whitespace-normal px-4 py-3">
+                    <p className="font-medium text-foreground">
                       {member.user_full_name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       {member.user_email}
                     </p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3">
                     <RoleBadge role={member.role_name} />
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
                     {formatDateTime(member.created_at)}
-                  </td>
+                  </TableCell>
                   {canManage ? (
-                    <td className="px-4 py-3 text-right">
+                    <TableCell className="whitespace-normal px-4 py-3 text-right">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -513,12 +521,12 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
                       >
                         <Trash2 className="h-3.5 w-3.5 text-rose-600" />
                       </Button>
-                    </td>
+                    </TableCell>
                   ) : null}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -722,12 +730,12 @@ function EditProjectModal({
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-foreground/90">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            className="h-4 w-4 rounded border-border text-primary"
           />
           Project is active
         </label>
@@ -833,7 +841,7 @@ function ChannelFormModal({
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="channel-platform">Platform</Label>
-            <Select
+            <NativeSelect
               id="channel-platform"
               value={platform}
               onChange={(e) => setPlatform(e.target.value as ChannelPlatform)}
@@ -843,11 +851,11 @@ function ChannelFormModal({
                   {p}
                 </option>
               ))}
-            </Select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="channel-ratio">Aspect Ratio</Label>
-            <Select
+            <NativeSelect
               id="channel-ratio"
               value={aspectRatio}
               onChange={(e) => setAspectRatio(e.target.value as AspectRatio)}
@@ -857,7 +865,7 @@ function ChannelFormModal({
                   {r}
                 </option>
               ))}
-            </Select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="channel-duration">Duration (sec)</Label>
@@ -874,12 +882,12 @@ function ChannelFormModal({
         </div>
 
         {isEditing ? (
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-foreground/90">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 rounded border-border text-primary"
             />
             Channel is active
           </label>
@@ -966,7 +974,7 @@ function AssignMemberModal({
         {canReadUsers && users.length > 0 ? (
           <div className="space-y-1.5">
             <Label htmlFor="member-user-select">User</Label>
-            <Select
+            <NativeSelect
               id="member-user-select"
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
@@ -977,7 +985,7 @@ function AssignMemberModal({
                   {u.full_name} ({u.email})
                 </option>
               ))}
-            </Select>
+            </NativeSelect>
           </div>
         ) : (
           <div className="space-y-1.5">
@@ -994,7 +1002,7 @@ function AssignMemberModal({
 
         <div className="space-y-1.5">
           <Label htmlFor="member-role">Project Role</Label>
-          <Select
+          <NativeSelect
             id="member-role"
             value={roleName}
             onChange={(e) => setRoleName(e.target.value)}
@@ -1004,7 +1012,7 @@ function AssignMemberModal({
                 {role}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">

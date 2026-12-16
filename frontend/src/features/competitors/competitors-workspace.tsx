@@ -19,7 +19,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   useImportSocialPosts,
   useSocialPostsList,
@@ -54,7 +62,7 @@ export function CompetitorsWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Competitor Intelligence
           </h1>
         </div>
@@ -80,7 +88,7 @@ export function CompetitorsWorkspace() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => {
@@ -91,7 +99,7 @@ export function CompetitorsWorkspace() {
                   className="h-8 w-56 pl-8 text-xs"
                 />
               </div>
-              <Select
+              <NativeSelect
                 value={platform}
                 onChange={(e) => {
                   setPlatform(e.target.value);
@@ -104,7 +112,7 @@ export function CompetitorsWorkspace() {
                 <option value="FACEBOOK">FACEBOOK</option>
                 <option value="YOUTUBE">YOUTUBE</option>
                 <option value="X">X</option>
-              </Select>
+              </NativeSelect>
             </div>
           </div>
         </CardHeader>
@@ -133,47 +141,47 @@ export function CompetitorsWorkspace() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-y border-slate-200 bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
-                    <tr>
-                      <th className="px-4 py-2.5">Author / Platform</th>
-                      <th className="px-4 py-2.5">Excerpt</th>
-                      <th className="px-4 py-2.5">Engagement</th>
-                      <th className="px-4 py-2.5">Published</th>
-                      <th className="px-4 py-2.5 text-right">Link</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
+                <Table>
+                  <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
+                    <TableRow>
+                      <TableHead className="px-4 py-2.5">Author / Platform</TableHead>
+                      <TableHead className="px-4 py-2.5">Excerpt</TableHead>
+                      <TableHead className="px-4 py-2.5">Engagement</TableHead>
+                      <TableHead className="px-4 py-2.5">Published</TableHead>
+                      <TableHead className="px-4 py-2.5 text-right">Link</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {posts.map((post) => (
-                      <tr key={post.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-slate-900">
+                      <TableRow key={post.id} className="hover:bg-muted/50">
+                        <TableCell className="whitespace-normal px-4 py-3">
+                          <div className="font-medium text-foreground">
                             {post.author_handle}
                           </div>
                           <div className="mt-1 flex items-center gap-1.5">
                             <PlatformBadge platform={post.platform} />
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-muted-foreground">
                               {post.source_name ?? "Source"}
                             </span>
                           </div>
-                        </td>
-                        <td className="max-w-md px-4 py-3 text-xs text-slate-700">
+                        </TableCell>
+                        <TableCell className="whitespace-normal max-w-md px-4 py-3 text-xs text-foreground/90">
                           {post.text_excerpt || "—"}
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-600">
+                        </TableCell>
+                        <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
                           <div className="flex flex-wrap gap-2 font-mono">
                             <span>V:{post.engagement_metrics.views ?? 0}</span>
                             <span>L:{post.engagement_metrics.likes ?? 0}</span>
                             <span>C:{post.engagement_metrics.comments ?? 0}</span>
                             <span>S:{post.engagement_metrics.shares ?? 0}</span>
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-500">
+                        </TableCell>
+                        <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
                           {formatDateTime(
                             post.published_at ?? post.fetched_at
                           )}
-                        </td>
-                        <td className="px-4 py-3 text-right">
+                        </TableCell>
+                        <TableCell className="whitespace-normal px-4 py-3 text-right">
                           <a
                             href={post.post_url}
                             target="_blank"
@@ -182,11 +190,11 @@ export function CompetitorsWorkspace() {
                           >
                             Open <ExternalLink className="h-3 w-3" />
                           </a>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <Pagination
                 page={page}
@@ -279,7 +287,7 @@ function ImportSocialPostModal({
 
         <div>
           <Label htmlFor="import-source">Source</Label>
-          <Select
+          <NativeSelect
             id="import-source"
             required
             value={effectiveSourceId}
@@ -295,13 +303,13 @@ function ImportSocialPostModal({
                 </option>
               ))
             )}
-          </Select>
+          </NativeSelect>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label htmlFor="import-platform">Platform</Label>
-            <Select
+            <NativeSelect
               id="import-platform"
               value={platform}
               onChange={(e) => setPlatform(e.target.value as SourcePlatform)}
@@ -311,7 +319,7 @@ function ImportSocialPostModal({
               <option value="FACEBOOK">FACEBOOK</option>
               <option value="YOUTUBE">YOUTUBE</option>
               <option value="X">X</option>
-            </Select>
+            </NativeSelect>
           </div>
           <div>
             <Label htmlFor="import-ext-id">External Post ID</Label>
@@ -361,7 +369,7 @@ function ImportSocialPostModal({
             value={textExcerpt}
             onChange={(e) => setTextExcerpt(e.target.value)}
             placeholder="Brief post caption or transcript excerpt..."
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-ring focus:outline-none"
           />
         </div>
 

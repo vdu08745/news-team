@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   useEventDetail,
   useEventsList,
@@ -77,7 +77,7 @@ export function TrendingWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Trending Events
           </h1>
         </div>
@@ -124,7 +124,7 @@ export function TrendingWorkspace() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
                       value={search}
                       onChange={(e) => {
@@ -135,7 +135,7 @@ export function TrendingWorkspace() {
                       className="h-8 w-48 pl-8 text-xs"
                     />
                   </div>
-                  <Select
+                  <NativeSelect
                     value={verificationFilter}
                     onChange={(e) => {
                       setVerificationFilter(e.target.value);
@@ -148,8 +148,8 @@ export function TrendingWorkspace() {
                     <option value="CORROBORATED">CORROBORATED</option>
                     <option value="CONFIRMED">CONFIRMED</option>
                     <option value="DISPUTED">DISPUTED</option>
-                  </Select>
-                  <Select
+                  </NativeSelect>
+                  <NativeSelect
                     value={sort}
                     onChange={(e) =>
                       setSort(
@@ -160,7 +160,7 @@ export function TrendingWorkspace() {
                   >
                     <option value="trend_score">Top Trend Score</option>
                     <option value="latest_updated_at">Most Recent</option>
-                  </Select>
+                  </NativeSelect>
                 </div>
               </div>
             </CardHeader>
@@ -180,7 +180,7 @@ export function TrendingWorkspace() {
                 </div>
               ) : (
                 <>
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-border">
                     {events.map((evt) => {
                       const isSelected = evt.id === selectedEventId;
                       return (
@@ -191,7 +191,7 @@ export function TrendingWorkspace() {
                           className={`w-full px-5 py-4 text-left transition-colors cursor-pointer ${
                             isSelected
                               ? "bg-sky-50/70"
-                              : "hover:bg-slate-50/80"
+                              : "hover:bg-muted/50"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-4">
@@ -203,16 +203,16 @@ export function TrendingWorkspace() {
                                 {evt.category ? (
                                   <Badge variant="purple">{evt.category}</Badge>
                                 ) : null}
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-muted-foreground">
                                   {evt.article_count} articles •{" "}
                                   {evt.social_post_count} social
                                 </span>
                               </div>
-                              <h3 className="text-sm font-semibold text-slate-900">
+                              <h3 className="text-sm font-semibold text-foreground">
                                 {evt.title}
                               </h3>
                               {evt.summary ? (
-                                <p className="line-clamp-2 text-xs text-slate-600">
+                                <p className="line-clamp-2 text-xs text-muted-foreground">
                                   {evt.summary}
                                 </p>
                               ) : null}
@@ -223,7 +223,7 @@ export function TrendingWorkspace() {
                                 <Flame className="h-3.5 w-3.5" />
                                 {Number(evt.trend_score).toFixed(1)}
                               </div>
-                              <div className="mt-1.5 text-[11px] text-slate-400">
+                              <div className="mt-1.5 text-[11px] text-muted-foreground">
                                 {formatDateTime(evt.latest_updated_at)}
                               </div>
                             </div>
@@ -261,7 +261,7 @@ export function TrendingWorkspace() {
                   type="button"
                   onClick={() => setSelectedEventId(null)}
                   aria-label="Close drawer"
-                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                  className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -288,11 +288,11 @@ export function TrendingWorkspace() {
                           {Number(detailQuery.data.trend_score).toFixed(2)}
                         </Badge>
                       </div>
-                      <h4 className="font-semibold text-slate-900">
+                      <h4 className="font-semibold text-foreground">
                         {detailQuery.data.title}
                       </h4>
                       {detailQuery.data.summary ? (
-                        <p className="text-xs leading-relaxed text-slate-600">
+                        <p className="text-xs leading-relaxed text-muted-foreground">
                           {detailQuery.data.summary}
                         </p>
                       ) : null}
@@ -301,9 +301,9 @@ export function TrendingWorkspace() {
                           {detailQuery.data.entities.map((ent, idx) => (
                             <span
                               key={`${ent.name}-${idx}`}
-                              className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700"
+                              className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-[11px] text-foreground/90"
                             >
-                              <Sparkles className="h-2.5 w-2.5 text-slate-400" />
+                              <Sparkles className="h-2.5 w-2.5 text-muted-foreground" />
                               {ent.name}
                             </span>
                           ))}
@@ -313,10 +313,10 @@ export function TrendingWorkspace() {
 
                     {detailQuery.data.trend_history.length > 0 ? (
                       <div>
-                        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Trend Score Evolution
                         </div>
-                        <div className="flex h-16 items-end gap-1 rounded-lg border border-slate-200 bg-slate-50 p-2">
+                        <div className="flex h-16 items-end gap-1 rounded-lg border border-border bg-muted/40 p-2">
                           {(() => {
                             const history =
                               detailQuery.data.trend_history.slice(-20);
@@ -343,24 +343,24 @@ export function TrendingWorkspace() {
                     ) : null}
 
                     <div>
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         Clustered Articles ({detailQuery.data.articles.length})
                       </div>
                       <div className="max-h-60 space-y-2 overflow-y-auto">
                         {detailQuery.data.articles.map((art) => (
                           <div
                             key={art.article_id}
-                            className="rounded-lg border border-slate-200 p-2.5 text-xs"
+                            className="rounded-lg border border-border p-2.5 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <Badge variant="info">
                                 {art.source_name ?? "Source"}
                               </Badge>
-                              <span className="font-mono text-[11px] text-slate-400">
+                              <span className="font-mono text-[11px] text-muted-foreground">
                                 sim {Number(art.similarity_score).toFixed(2)}
                               </span>
                             </div>
-                            <div className="mt-1 font-medium text-slate-900">
+                            <div className="mt-1 font-medium text-foreground">
                               {art.title}
                             </div>
                             <a
@@ -379,23 +379,23 @@ export function TrendingWorkspace() {
 
                     {detailQuery.data.social_posts.length > 0 ? (
                       <div>
-                        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Social Posts ({detailQuery.data.social_posts.length})
                         </div>
                         <div className="max-h-48 space-y-2 overflow-y-auto">
                           {detailQuery.data.social_posts.map((post) => (
                             <div
                               key={post.social_post_id}
-                              className="rounded-lg border border-slate-200 p-2.5 text-xs"
+                              className="rounded-lg border border-border p-2.5 text-xs"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <PlatformBadge platform={post.platform} />
-                                <span className="font-medium text-slate-700">
+                                <span className="font-medium text-foreground/90">
                                   {post.author_handle}
                                 </span>
                               </div>
                               {post.text_excerpt ? (
-                                <p className="mt-1 text-slate-600">
+                                <p className="mt-1 text-muted-foreground">
                                   {post.text_excerpt}
                                 </p>
                               ) : null}

@@ -38,7 +38,7 @@ export function PhasePreviewPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight">
               {title}
             </h1>
             <Badge variant="purple">Phase {phase} Roadmap</Badge>
@@ -75,7 +75,7 @@ export function PhasePreviewPage({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
+              <Sparkles className="h-4 w-4 text-primary" />
               Planned Capabilities
             </CardTitle>
             <CardDescription>
@@ -83,10 +83,10 @@ export function PhasePreviewPage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2.5 text-sm text-slate-700">
+            <ul className="space-y-2.5 text-sm text-foreground/90">
               {deliverables.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -106,15 +106,15 @@ export function PhasePreviewPage({
               {plannedEndpoints.map((ep) => (
                 <div
                   key={ep}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800"
+                  className="rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs text-foreground"
                 >
                   {ep}
                 </div>
               ))}
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Active project context:{" "}
-              <strong className="text-slate-800">
+              <strong className="text-foreground">
                 {activeProject ? `${activeProject.name} (${activeProject.slug})` : "None selected"}
               </strong>
             </p>

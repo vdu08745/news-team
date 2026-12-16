@@ -1,9 +1,6 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
-}
+// shadcn/ui v4 components import `cn` from the `cn` package directly; re-export it so
+// app code keeps using "@/lib/utils".
+export { cn } from "cn";
 
 export function formatDateTime(value?: string | null): string {
   if (!value) {
