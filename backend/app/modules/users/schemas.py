@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class LoginRequest(BaseModel):
@@ -98,3 +98,11 @@ class AuditLogRead(BaseModel):
     request_id: str | None = None
     details: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+
+    @field_validator("ip_address", mode="before")
+    @classmethod
+    def _stringify_ip_address(cls, value: Any) -> str | None:
+        """asyncpg returns ``ipaddress`` objects for PostgreSQL INET columns."""
+        if value is None:
+            return None
+        return str(value)

@@ -17,7 +17,7 @@ async def test_project_channel_crud_and_cross_project_rbac(
         "/api/v1/users",
         headers=admin_headers,
         json={
-            "email": "lead@newsroom.local",
+            "email": "lead@newsroom.dev",
             "full_name": "Lead Producer",
             "password": "Password123!",
         },
@@ -29,7 +29,7 @@ async def test_project_channel_crud_and_cross_project_rbac(
         "/api/v1/users",
         headers=admin_headers,
         json={
-            "email": "editor@newsroom.local",
+            "email": "editor@newsroom.dev",
             "full_name": "Video Editor",
             "password": "Password123!",
         },
@@ -83,7 +83,7 @@ async def test_project_channel_crud_and_cross_project_rbac(
     ).json()
 
     lead_headers = await login_and_get_headers(
-        client, "lead@newsroom.local", "Password123!"
+        client, "lead@newsroom.dev", "Password123!"
     )
 
     # Lead can manage Project A (create channel, update project, assign editor)
@@ -148,7 +148,7 @@ async def test_project_channel_crud_and_cross_project_rbac(
 
     # Editor (only in Project A) cannot view Project B at all, and only sees Project A in list
     editor_headers = await login_and_get_headers(
-        client, "editor@newsroom.local", "Password123!"
+        client, "editor@newsroom.dev", "Password123!"
     )
     editor_projects = (await client.get("/api/v1/projects", headers=editor_headers)).json()
     assert editor_projects["total"] == 1
@@ -170,7 +170,7 @@ async def test_project_channel_crud_and_cross_project_rbac(
             "/api/v1/users",
             headers=lead_headers,
             json={
-                "email": "blocked@newsroom.local",
+                "email": "blocked@newsroom.dev",
                 "full_name": "Blocked",
                 "password": "Password123!",
             },

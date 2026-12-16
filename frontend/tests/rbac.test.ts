@@ -13,7 +13,7 @@ import type { UserMeResponse } from "../src/types/api.ts";
 function makeUser(overrides: Partial<UserMeResponse> = {}): UserMeResponse {
   return {
     id: "user-1",
-    email: "user@newsroom.local",
+    email: "user@newsroom.dev",
     full_name: "Newsroom User",
     is_active: true,
     is_superuser: false,

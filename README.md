@@ -29,7 +29,7 @@ Centralized, human-in-the-loop news-to-video production platform built as a Modu
 
 ### Default Bootstrap Credentials (Development Only)
 
-- **Email:** `admin@newsroom.local`
+- **Email:** `admin@newsroom.dev`
 - **Password:** `ChangeMe123!`
 
 Override via `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `.env` before first run.

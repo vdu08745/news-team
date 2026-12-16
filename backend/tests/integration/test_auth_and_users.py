@@ -104,7 +104,7 @@ async def test_user_crud_and_deactivation(client: AsyncClient) -> None:
         "/api/v1/users",
         headers=admin_headers,
         json={
-            "email": "writer@newsroom.local",
+            "email": "writer@newsroom.dev",
             "full_name": "Alex Writer",
             "password": "WriterPass123!",
         },
@@ -117,7 +117,7 @@ async def test_user_crud_and_deactivation(client: AsyncClient) -> None:
         "/api/v1/users",
         headers=admin_headers,
         json={
-            "email": "WRITER@newsroom.local",
+            "email": "WRITER@newsroom.dev",
             "full_name": "Duplicate Writer",
             "password": "WriterPass123!",
         },
@@ -126,7 +126,7 @@ async def test_user_crud_and_deactivation(client: AsyncClient) -> None:
 
     # Non-admin writer cannot list or create users
     writer_headers = await login_and_get_headers(
-        client, "writer@newsroom.local", "WriterPass123!"
+        client, "writer@newsroom.dev", "WriterPass123!"
     )
     assert (await client.get("/api/v1/users", headers=writer_headers)).status_code == 403
     assert (
@@ -134,7 +134,7 @@ async def test_user_crud_and_deactivation(client: AsyncClient) -> None:
             "/api/v1/users",
             headers=writer_headers,
             json={
-                "email": "other@newsroom.local",
+                "email": "other@newsroom.dev",
                 "full_name": "Other",
                 "password": "Password123!",
             },
@@ -154,7 +154,7 @@ async def test_user_crud_and_deactivation(client: AsyncClient) -> None:
     assert (
         await client.post(
             "/api/v1/auth/login",
-            json={"email": "writer@newsroom.local", "password": "WriterPass123!"},
+            json={"email": "writer@newsroom.dev", "password": "WriterPass123!"},
         )
     ).status_code == 401
     assert (await client.get("/api/v1/auth/me", headers=writer_headers)).status_code == 401

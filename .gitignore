@@ -9,6 +9,7 @@ venv/
 .mypy_cache/
 htmlcov/
 .coverage
+*.egg-info/
 
 # Node / Frontend
 node_modules/

@@ -35,14 +35,14 @@ def test_argon2id_password_hashing_and_verification() -> None:
 def test_jwt_create_decode_and_expiration() -> None:
     token, expires_in = create_access_token(
         user_id="11111111-1111-1111-1111-111111111111",
-        email="writer@newsroom.local",
+        email="writer@newsroom.dev",
         is_superuser=False,
         expires_minutes=5,
     )
     assert expires_in == 300
     payload = decode_access_token(token)
     assert payload["sub"] == "11111111-1111-1111-1111-111111111111"
-    assert payload["email"] == "writer@newsroom.local"
+    assert payload["email"] == "writer@newsroom.dev"
     assert payload["is_superuser"] is False
 
     settings = get_settings()

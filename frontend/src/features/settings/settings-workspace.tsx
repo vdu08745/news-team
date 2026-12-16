@@ -556,7 +556,7 @@ function UserFormModal({
               id="user-email"
               type="email"
               required
-              placeholder="editor@newsroom.local"
+              placeholder="editor@newsroom.dev"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
