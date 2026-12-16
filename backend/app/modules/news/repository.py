@@ -28,6 +28,12 @@ class NewsRepository:
         )
         return (await self.session.execute(stmt)).scalar_one_or_none()
 
+    async def existing_url_hashes(self, url_hashes: list[str]) -> set[str]:
+        if not url_hashes:
+            return set()
+        stmt = select(Article.url_hash).where(Article.url_hash.in_(url_hashes))
+        return set((await self.session.execute(stmt)).scalars().all())
+
     async def find_existing_article(
         self, *, url_hash: str, content_hash: str
     ) -> Article | None:

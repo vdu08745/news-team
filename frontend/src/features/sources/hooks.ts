@@ -9,6 +9,7 @@ import type {
   NewsSourceRead,
   NewsSourceUpdate,
   PaginatedResponse,
+  SourceDiscoverResponse,
   SourcePollResponse,
 } from "@/types/api";
 
@@ -56,6 +57,16 @@ export function useSourceRuns(sourceId: string | null, page = 1) {
         }
       ),
     enabled: Boolean(sourceId),
+  });
+}
+
+export function useDiscoverSource() {
+  return useMutation({
+    mutationFn: (url: string) =>
+      apiRequest<SourceDiscoverResponse>("/sources/discover", {
+        method: "POST",
+        body: { url },
+      }),
   });
 }
 

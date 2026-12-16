@@ -1,9 +1,22 @@
+from app.integrations.feeds.html_meta import (
+    FeedLink,
+    PageMetadata,
+    looks_like_html,
+    parse_page_metadata,
+)
 from app.integrations.feeds.rss import (
     FeedAdapter,
     FetchedArticleItem,
+    ParsedFeed,
     RSSFeedAdapter,
     WebsiteAPIFeedAdapter,
     parse_datetime_flexible,
+)
+from app.integrations.feeds.sitemap import (
+    ParsedSitemap,
+    SitemapEntry,
+    is_sitemap_payload,
+    parse_sitemap,
 )
 from app.integrations.feeds.ssrf import (
     SourceAuthError,
@@ -23,9 +36,14 @@ from app.integrations.feeds.ssrf import (
 
 __all__ = [
     "FeedAdapter",
+    "FeedLink",
     "FetchedArticleItem",
+    "PageMetadata",
+    "ParsedFeed",
+    "ParsedSitemap",
     "RSSFeedAdapter",
     "SSRFError",
+    "SitemapEntry",
     "SourceAuthError",
     "SourceFetchError",
     "SourceRateLimitError",
@@ -34,7 +52,11 @@ __all__ = [
     "WebsiteAPIFeedAdapter",
     "canonicalize_url",
     "compute_content_hash",
+    "is_sitemap_payload",
+    "looks_like_html",
     "parse_datetime_flexible",
+    "parse_page_metadata",
+    "parse_sitemap",
     "safe_fetch_bytes",
     "sha256_hex",
     "truncate_excerpt",

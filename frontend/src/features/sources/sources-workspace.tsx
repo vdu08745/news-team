@@ -3,6 +3,7 @@
 import {
   Activity,
   History,
+  Pencil,
   Play,
   Plus,
   Power,
@@ -10,7 +11,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorBanner } from "@/components/shared/error-banner";
@@ -30,51 +31,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import {
-  useCreateSource,
   useDeleteSource,
   usePollSource,
   useSourceRuns,
   useSourcesList,
   useUpdateSource,
 } from "@/features/sources/hooks";
+import {
+  AddSourceModal,
+  EditSourceModal,
+  PLATFORMS,
+  SOURCE_TYPE_LABELS,
+} from "@/features/sources/source-form-modals";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
 import { PERMISSIONS } from "@/lib/rbac";
 import { formatDateTime } from "@/lib/utils";
-import type {
-  CollectionMethod,
-  NewsSourceRead,
-  SourcePlatform,
-  SourceType,
-} from "@/types/api";
-
-const PLATFORMS: SourcePlatform[] = [
-  "RSS",
-  "WEB",
-  "YOUTUBE",
-  "TIKTOK",
-  "FACEBOOK",
-  "X",
-];
-
-const SOURCE_TYPES: SourceType[] = [
-  "RSS_FEED",
-  "NEWS_WEBSITE",
-  "TIKTOK_ACCOUNT",
-  "FACEBOOK_PAGE",
-  "PUBLIC_FIGURE",
-  "KOL_KOC_ACCOUNT",
-];
-
-const COLLECTION_METHODS: CollectionMethod[] = [
-  "RSS",
-  "OFFICIAL_API",
-  "AUTHORIZED_INTEGRATION",
-  "MANUAL_IMPORT",
-];
+import type { NewsSourceRead } from "@/types/api";
 
 export function SourcesWorkspace() {
   const { activeProjectId } = useActiveProject();
@@ -86,6 +61,7 @@ export function SourcesWorkspace() {
   const [statusFilter, setStatusFilter] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [runsSource, setRunsSource] = useState<NewsSourceRead | null>(null);
+  const [editSource, setEditSource] = useState<NewsSourceRead | null>(null);
   const [pollFeedback, setPollFeedback] = useState<string | null>(null);
 
   const sourcesQuery = useSourcesList({
@@ -111,6 +87,16 @@ export function SourcesWorkspace() {
       sourceId: source.id,
       payload: { enabled: !source.enabled },
     });
+  };
+
+  const handleDelete = (source: NewsSourceRead) => {
+    if (
+      window.confirm(
+        `Delete source "${source.name}"? Already collected articles are kept.`
+      )
+    ) {
+      deleteSource.mutate(source.id);
+    }
   };
 
   const handlePoll = async (source: NewsSourceRead) => {
@@ -158,7 +144,11 @@ export function SourcesWorkspace() {
         </div>
       ) : null}
 
-      <ErrorBanner error={sourcesQuery.error ?? pollSource.error ?? updateSource.error} />
+      <ErrorBanner
+        error={
+          sourcesQuery.error ?? pollSource.error ?? updateSource.error ?? deleteSource.error
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -228,7 +218,7 @@ export function SourcesWorkspace() {
               <EmptyState
                 icon={<Rss className="h-5 w-5" />}
                 title="No sources configured yet"
-                description="Add an RSS/Atom feed, permitted website API, or manual competitor source to start collecting news."
+                description="Paste any news site, category page, feed, or social profile URL. Feeds and sitemaps are detected automatically."
                 action={
                   canWrite ? (
                     <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -277,7 +267,7 @@ export function SourcesWorkspace() {
                             </Badge>
                           </div>
                           <div className="mt-1 text-xs text-slate-500">
-                            {src.source_type} • every{" "}
+                            {SOURCE_TYPE_LABELS[src.source_type] ?? src.source_type} • every{" "}
                             {Math.round(src.polling_interval_sec / 60)}m
                           </div>
                         </td>
@@ -328,6 +318,14 @@ export function SourcesWorkspace() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
+                                  onClick={() => setEditSource(src)}
+                                  title="Edit source"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
                                   onClick={() => handleToggleEnabled(src)}
                                   title={
                                     src.enabled ? "Pause polling" : "Enable polling"
@@ -344,7 +342,7 @@ export function SourcesWorkspace() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => deleteSource.mutate(src.id)}
+                                  onClick={() => handleDelete(src)}
                                   title="Delete source"
                                 >
                                   <Trash2 className="h-3.5 w-3.5 text-rose-500" />
@@ -371,192 +369,19 @@ export function SourcesWorkspace() {
         </CardContent>
       </Card>
 
-      <CreateSourceModal
+      <AddSourceModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         projectId={activeProjectId}
       />
+
+      <EditSourceModal source={editSource} onClose={() => setEditSource(null)} />
 
       <SourceRunsModal
         source={runsSource}
         onClose={() => setRunsSource(null)}
       />
     </div>
-  );
-}
-
-function CreateSourceModal({
-  open,
-  onClose,
-  projectId,
-}: {
-  open: boolean;
-  onClose: () => void;
-  projectId: string | null;
-}) {
-  const createSource = useCreateSource();
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
-  const [platform, setPlatform] = useState<SourcePlatform>("RSS");
-  const [sourceType, setSourceType] = useState<SourceType>("RSS_FEED");
-  const [collectionMethod, setCollectionMethod] =
-    useState<CollectionMethod>("RSS");
-  const [intervalMinutes, setIntervalMinutes] = useState("15");
-  const [reliability, setReliability] = useState("0.80");
-  const [scopeToProject, setScopeToProject] = useState(false);
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    await createSource.mutateAsync({
-      project_id: scopeToProject && projectId ? projectId : null,
-      name: name.trim(),
-      url: url.trim(),
-      platform,
-      source_type: sourceType,
-      collection_method: collectionMethod,
-      polling_interval_sec: Math.max(60, Number(intervalMinutes || 15) * 60),
-      reliability_score: Math.min(1, Math.max(0, Number(reliability || 0.5))),
-    });
-    setName("");
-    setUrl("");
-    onClose();
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Add News or Social Source"
-      description="All outbound URLs are checked against SSRF rules before polling."
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <ErrorBanner error={createSource.error} />
-
-        <div>
-          <Label htmlFor="source-name">Source Name</Label>
-          <Input
-            id="source-name"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Reuters Technology RSS"
-            className="mt-1"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="source-url">Feed / Profile URL</Label>
-          <Input
-            id="source-url"
-            type="url"
-            required
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://feeds.example.com/tech.xml"
-            className="mt-1"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="source-platform">Platform</Label>
-            <Select
-              id="source-platform"
-              value={platform}
-              onChange={(e) => setPlatform(e.target.value as SourcePlatform)}
-              className="mt-1"
-            >
-              {PLATFORMS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="source-type">Source Type</Label>
-            <Select
-              id="source-type"
-              value={sourceType}
-              onChange={(e) => setSourceType(e.target.value as SourceType)}
-              className="mt-1"
-            >
-              {SOURCE_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <Label htmlFor="source-method">Method</Label>
-            <Select
-              id="source-method"
-              value={collectionMethod}
-              onChange={(e) =>
-                setCollectionMethod(e.target.value as CollectionMethod)
-              }
-              className="mt-1"
-            >
-              {COLLECTION_METHODS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="source-interval">Interval (min)</Label>
-            <Input
-              id="source-interval"
-              type="number"
-              min={1}
-              max={1440}
-              value={intervalMinutes}
-              onChange={(e) => setIntervalMinutes(e.target.value)}
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <Label htmlFor="source-reliability">Reliability (0-1)</Label>
-            <Input
-              id="source-reliability"
-              type="number"
-              step="0.05"
-              min={0}
-              max={1}
-              value={reliability}
-              onChange={(e) => setReliability(e.target.value)}
-              className="mt-1"
-            />
-          </div>
-        </div>
-
-        {projectId ? (
-          <label className="flex items-center gap-2 text-xs text-slate-600">
-            <input
-              type="checkbox"
-              checked={scopeToProject}
-              onChange={(e) => setScopeToProject(e.target.checked)}
-              className="rounded border-slate-300"
-            />
-            Scope exclusively to currently selected project (unchecked = org-wide)
-          </label>
-        ) : null}
-
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={createSource.isPending}>
-            {createSource.isPending ? "Saving..." : "Create Source"}
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 }
 

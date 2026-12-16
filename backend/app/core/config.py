@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     ingestion_http_timeout_sec: float = 15.0
     ingestion_max_response_bytes: int = 5 * 1024 * 1024
     ingestion_user_agent: str = "AINewsroomBot/1.0 (+https://newsroom.dev)"
+    # Newest N items kept per poll (some feeds list 1000+ entries).
+    ingestion_max_items_per_poll: int = 100
+    # Sitemap sources: max article pages fetched per poll to read og:title/description.
+    ingestion_sitemap_enrich_per_poll: int = 20
+    ingestion_sitemap_lookback_hours: int = 48
+    ingestion_sitemap_enrich_concurrency: int = 4
 
     # AI / Embeddings / Clustering
     embedding_provider: str = "local"  # local | openai

@@ -1,4 +1,5 @@
 import json
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -31,8 +32,30 @@ class FetchedArticleItem:
     raw_metadata: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass(slots=True)
+class ParsedFeed:
+    feed_format: str
+    title: str | None
+    items: list[FetchedArticleItem]
+
+
 class FeedAdapter(Protocol):
     def parse(self, payload: bytes, *, source_url: str) -> list[FetchedArticleItem]: ...
+
+
+# "+07" / "+7" / "+07:00" offsets (common in Vietnamese feeds) are mis-read by
+# email.utils as minutes, so normalize them to the RFC 822 "+0700" form first.
+_SHORT_TZ_RE = re.compile(r"([+-])(\d{1,2})(?::?(\d{2}))?$")
+_BARE_AMPERSAND_RE = re.compile(rb"&(?!(?:[A-Za-z][A-Za-z0-9]{1,31}|#\d{1,7}|#x[0-9A-Fa-f]{1,6});)")
+_IMG_SRC_RE = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+
+
+def _normalize_rfc822_offset(value: str) -> str:
+    match = _SHORT_TZ_RE.search(value)
+    if not match or " " not in value:
+        return value
+    sign, hours, minutes = match.group(1), match.group(2), match.group(3) or "00"
+    return f"{value[: match.start()]}{sign}{int(hours):02d}{minutes}"
 
 
 def parse_datetime_flexible(raw: str | None) -> datetime | None:
@@ -42,11 +65,11 @@ def parse_datetime_flexible(raw: str | None) -> datetime | None:
     if not cleaned:
         return None
     try:
-        dt = parsedate_to_datetime(cleaned)
+        dt = parsedate_to_datetime(_normalize_rfc822_offset(cleaned))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=UTC)
         return dt.astimezone(UTC)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, IndexError):
         pass
     try:
         normalized = cleaned.replace("Z", "+00:00")
@@ -87,6 +110,39 @@ def _extract_rss_image(item: ET.Element, base_url: str) -> str | None:
     return None
 
 
+def _first_img_src(raw_html: str | None, base_url: str) -> str | None:
+    """Return the first <img src> embedded in an HTML description, if any."""
+    if not raw_html:
+        return None
+    match = _IMG_SRC_RE.search(raw_html)
+    if not match:
+        return None
+    src = match.group(1).strip().replace("&amp;", "&")
+    if not src or src.startswith("data:"):
+        return None
+    return urljoin(base_url, src)
+
+
+def _parse_xml_lenient(payload: bytes) -> ET.Element:
+    """Parse XML; on failure retry once after escaping bare '&' (a common feed defect)."""
+    try:
+        return ET.fromstring(payload)
+    except ET.ParseError:
+        repaired = _BARE_AMPERSAND_RE.sub(b"&amp;", payload)
+        if repaired == payload:
+            raise
+        return ET.fromstring(repaired)
+
+
+def reject_unsafe_xml(payload: bytes) -> None:
+    head = payload[:4096].upper()
+    if b"<!DOCTYPE" in head or b"<!ENTITY" in head:
+        raise ValidationAppError(
+            message="XML feed with DOCTYPE/ENTITY declarations is rejected",
+            code="UNSAFE_XML_FEED",
+        )
+
+
 def _extract_atom_link(entry: ET.Element, base_url: str) -> str | None:
     fallback: str | None = None
     for child in entry:
@@ -108,15 +164,13 @@ class RSSFeedAdapter:
     """Parser for RSS 2.0 and Atom XML feeds with XXE guard and 500-char excerpt cap."""
 
     def parse(self, payload: bytes, *, source_url: str) -> list[FetchedArticleItem]:
-        head = payload[:4096].upper()
-        if b"<!DOCTYPE" in head or b"<!ENTITY" in head:
-            raise ValidationAppError(
-                message="XML feed with DOCTYPE/ENTITY declarations is rejected",
-                code="UNSAFE_XML_FEED",
-            )
+        return self.parse_feed(payload, source_url=source_url).items
+
+    def parse_feed(self, payload: bytes, *, source_url: str) -> ParsedFeed:
+        reject_unsafe_xml(payload)
 
         try:
-            root = ET.fromstring(payload)
+            root = _parse_xml_lenient(payload)
         except ET.ParseError as exc:
             raise ValidationAppError(
                 message=f"Invalid RSS/Atom XML feed: {exc}",
@@ -124,10 +178,23 @@ class RSSFeedAdapter:
             ) from exc
 
         root_name = _local_name(root.tag)
-        if root_name == "rss" or root_name == "rdf":
-            return self._parse_rss(root, source_url=source_url)
+        if root_name in {"rss", "rdf"}:
+            channel = next(
+                (child for child in root if _local_name(child.tag) == "channel"),
+                None,
+            )
+            title = _child_text(channel, "title") if channel is not None else None
+            return ParsedFeed(
+                feed_format="rdf" if root_name == "rdf" else "rss",
+                title=normalize_text(title) or None,
+                items=self._parse_rss(root, source_url=source_url),
+            )
         if root_name == "feed":
-            return self._parse_atom(root, source_url=source_url)
+            return ParsedFeed(
+                feed_format="atom",
+                title=normalize_text(_child_text(root, "title")) or None,
+                items=self._parse_atom(root, source_url=source_url),
+            )
         raise ValidationAppError(
             message=f"Unsupported XML feed root element '{root_name}'",
             code="UNSUPPORTED_FEED_FORMAT",
@@ -141,9 +208,16 @@ class RSSFeedAdapter:
         feed_lang = _child_text(channel, "language")
         items: list[FetchedArticleItem] = []
 
-        for elem in channel:
-            if _local_name(elem.tag) != "item":
-                continue
+        # RSS 2.0 nests <item> inside <channel>; RSS 1.0 (RDF) places them beside it.
+        containers = [channel] if channel is root else [channel, root]
+        item_elems = [
+            elem
+            for container in containers
+            for elem in container
+            if _local_name(elem.tag) == "item"
+        ]
+
+        for elem in item_elems:
             raw_title = _child_text(elem, "title")
             raw_link = _child_text(elem, "link")
             if not raw_title or not raw_link:
@@ -173,7 +247,8 @@ class RSSFeedAdapter:
                     excerpt=excerpt,
                     author=author[:160] if author else None,
                     language=feed_lang[:16] if feed_lang else None,
-                    image_url=_extract_rss_image(elem, source_url),
+                    image_url=_extract_rss_image(elem, source_url)
+                    or _first_img_src(raw_desc, source_url),
                     published_at=published_at,
                     raw_metadata={"categories": categories, "feed_format": "rss"},
                 )
@@ -224,7 +299,8 @@ class RSSFeedAdapter:
                     excerpt=excerpt,
                     author=author[:160] if author else None,
                     language=feed_lang[:16] if feed_lang else None,
-                    image_url=_extract_rss_image(elem, source_url),
+                    image_url=_extract_rss_image(elem, source_url)
+                    or _first_img_src(raw_desc, source_url),
                     published_at=published_at,
                     raw_metadata={"categories": categories, "feed_format": "atom"},
                 )

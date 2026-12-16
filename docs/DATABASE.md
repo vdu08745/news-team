@@ -164,8 +164,8 @@ erDiagram
 | `name` | `VARCHAR(160)` | NOT NULL | |
 | `url` | `TEXT` | NOT NULL | Canonical feed/profile URL |
 | `platform` | `VARCHAR(40)` | NOT NULL | `WEB`, `RSS`, `TIKTOK`, `FACEBOOK`, `X`, `YOUTUBE` |
-| `source_type` | `VARCHAR(40)` | NOT NULL | `NEWS_WEBSITE`, `RSS_FEED`, `TIKTOK_ACCOUNT`, `FACEBOOK_PAGE`, `PUBLIC_FIGURE`, `KOL_KOC_ACCOUNT` |
-| `collection_method` | `VARCHAR(40)` | NOT NULL | `RSS`, `OFFICIAL_API`, `AUTHORIZED_INTEGRATION`, `MANUAL_IMPORT` |
+| `source_type` | `VARCHAR(40)` | NOT NULL | Who the source is: `NEWS_WEBSITE`, `TIKTOK_ACCOUNT`, `FACEBOOK_PAGE`, `PUBLIC_FIGURE`, `KOL_KOC_ACCOUNT` (feed format lives in `collection_method`; legacy `RSS_FEED` merged into `NEWS_WEBSITE` by migration 0003) |
+| `collection_method` | `VARCHAR(40)` | NOT NULL | `RSS`, `SITEMAP`, `OFFICIAL_API`, `AUTHORIZED_INTEGRATION`, `MANUAL_IMPORT` |
 | `enabled` | `BOOLEAN` | NOT NULL DEFAULT true | |
 | `polling_interval_sec` | `INTEGER` | NOT NULL DEFAULT 900 | Min 60s |
 | `access_status` | `VARCHAR(30)` | NOT NULL DEFAULT `'ACTIVE'` | `ACTIVE`, `RATE_LIMITED`, `AUTH_REQUIRED`, `DISABLED`, `ERROR`, `UNSUPPORTED` |

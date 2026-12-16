@@ -74,6 +74,15 @@ class SourceRepository:
         items = list((await self.session.execute(stmt)).scalars().all())
         return items, total
 
+    async def existing_urls(self, urls: list[str]) -> set[str]:
+        if not urls:
+            return set()
+        stmt = select(NewsSource.url).where(
+            NewsSource.deleted_at.is_(None),
+            NewsSource.url.in_(urls),
+        )
+        return set((await self.session.execute(stmt)).scalars().all())
+
     async def list_due_source_ids(self, *, limit: int = 50) -> list[UUID]:
         now = utcnow()
         stmt = (

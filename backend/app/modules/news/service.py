@@ -1,23 +1,32 @@
+import asyncio
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import AppError, NotFoundError
 from app.core.logging import get_logger
 from app.core.rbac import PermissionCode
 from app.core.rbac_check import assert_project_permission
 from app.integrations.embeddings import EmbeddingProvider, get_embedding_provider
 from app.integrations.feeds import (
+    FetchedArticleItem,
     RSSFeedAdapter,
+    SitemapEntry,
     SourceAuthError,
     SourceFetchError,
     SourceRateLimitError,
     SourceUnsupportedError,
     WebsiteAPIFeedAdapter,
+    canonicalize_url,
+    compute_content_hash,
+    parse_datetime_flexible,
+    parse_page_metadata,
+    parse_sitemap,
     safe_fetch_bytes,
+    sha256_hex,
     truncate_excerpt,
 )
 from app.integrations.llm import LLMProvider, get_llm_provider
@@ -112,17 +121,14 @@ class NewsIngestionService:
             elif auth_config and auth_config.get("bearer_token"):
                 headers["Authorization"] = f"Bearer {auth_config['bearer_token']}"
 
-            if fetcher is not None:
-                final_url, body, content_type = await fetcher(source.url, headers)
-            else:
-                final_url, body, content_type = await safe_fetch_bytes(
-                    source.url,
-                    headers=headers,
-                    timeout=settings.ingestion_http_timeout_sec,
-                    max_bytes=settings.ingestion_max_response_bytes,
-                )
+            fetch = fetcher or self._default_fetcher
+            final_url, body, content_type = await fetch(source.url, headers)
 
-            if is_social:
+            if source.collection_method == CollectionMethod.SITEMAP.value:
+                created, deduped, fetched = await self._ingest_sitemap_payload(
+                    source, body=body, fetcher=fetch, headers=headers
+                )
+            elif is_social:
                 created, deduped, fetched = await self._ingest_social_payload(
                     source, body=body
                 )
@@ -191,6 +197,26 @@ class NewsIngestionService:
                 return run
             return run
 
+    @staticmethod
+    async def _default_fetcher(
+        url: str, headers: dict[str, str]
+    ) -> tuple[str, bytes, str | None]:
+        settings = get_settings()
+        return await safe_fetch_bytes(
+            url,
+            headers=headers,
+            timeout=settings.ingestion_http_timeout_sec,
+            max_bytes=settings.ingestion_max_response_bytes,
+        )
+
+    @staticmethod
+    def _newest_first[ItemT](
+        items: list[ItemT], key: Callable[[ItemT], datetime | None], limit: int
+    ) -> list[ItemT]:
+        epoch = datetime.min.replace(tzinfo=UTC)
+        ordered = sorted(items, key=lambda it: key(it) or epoch, reverse=True)
+        return ordered[: max(1, limit)]
+
     async def _ingest_article_payload(
         self,
         source: NewsSource,
@@ -206,7 +232,111 @@ class NewsIngestionService:
         )
         adapter = WebsiteAPIFeedAdapter() if use_json else RSSFeedAdapter()
         parsed_items = adapter.parse(body, source_url=final_url)
+        limited = self._newest_first(
+            parsed_items,
+            key=lambda it: it.published_at,
+            limit=get_settings().ingestion_max_items_per_poll,
+        )
+        created, deduped = await self._persist_article_items(source, limited)
+        return created, deduped, len(parsed_items)
 
+    async def _ingest_sitemap_payload(
+        self,
+        source: NewsSource,
+        *,
+        body: bytes,
+        fetcher: FetcherFn,
+        headers: dict[str, str],
+    ) -> tuple[int, int, int]:
+        """Ingest a sitemap: keep recent URLs, read titles from og: metadata for new ones."""
+        settings = get_settings()
+        parsed = parse_sitemap(body)
+        if parsed.kind == "index":
+            raise SourceUnsupportedError(
+                "URL is a sitemap index; add one of its child sitemaps instead "
+                "(use source discovery to pick a news/category sitemap)"
+            )
+
+        cutoff = utcnow() - timedelta(hours=settings.ingestion_sitemap_lookback_hours)
+        recent = [
+            e for e in parsed.entries if e.best_timestamp is None or e.best_timestamp >= cutoff
+        ]
+        recent = self._newest_first(
+            recent,
+            key=lambda e: e.best_timestamp,
+            limit=settings.ingestion_max_items_per_poll,
+        )
+
+        by_hash: dict[str, SitemapEntry] = {}
+        for entry in recent:
+            canonical = canonicalize_url(entry.url)
+            by_hash.setdefault(sha256_hex(canonical), entry)
+        existing = await self.repo.existing_url_hashes(list(by_hash))
+        deduped = len(recent) - len(by_hash) + len(existing)
+        new_entries = [e for h, e in by_hash.items() if h not in existing]
+
+        # Entries beyond the per-poll enrichment budget are simply left for the
+        # next poll (they are not stored yet, so they will still be "new").
+        budget = settings.ingestion_sitemap_enrich_per_poll
+        to_build = new_entries[: max(budget, 0)] if budget >= 0 else new_entries
+        semaphore = asyncio.Semaphore(max(1, settings.ingestion_sitemap_enrich_concurrency))
+
+        async def build(entry: SitemapEntry) -> FetchedArticleItem | None:
+            async with semaphore:
+                return await self._sitemap_entry_to_item(entry, fetcher=fetcher, headers=headers)
+
+        built = await asyncio.gather(*(build(e) for e in to_build))
+        items = [item for item in built if item is not None]
+        created, more_deduped = await self._persist_article_items(source, items)
+        return created, deduped + more_deduped, len(parsed.entries)
+
+    async def _sitemap_entry_to_item(
+        self,
+        entry: SitemapEntry,
+        *,
+        fetcher: FetcherFn,
+        headers: dict[str, str],
+    ) -> FetchedArticleItem | None:
+        title = entry.news_title
+        excerpt: str | None = None
+        image_url = entry.image_url
+        language = entry.news_language
+        published_at = entry.best_timestamp
+        canonical = canonicalize_url(entry.url)
+        try:
+            final_url, page, content_type = await fetcher(entry.url, headers)
+            meta = parse_page_metadata(page, base_url=final_url, content_type=content_type)
+            title = title or meta.title
+            excerpt = meta.description
+            image_url = image_url or meta.image_url
+            language = language or meta.language
+            published_at = entry.news_published_at or parse_datetime_flexible(
+                meta.published_time
+            ) or published_at
+        except (AppError, ValueError) as exc:
+            logger.info("sitemap_article_meta_failed", url=entry.url, error=str(exc))
+            if not title:
+                return None  # retry on next poll
+        if not title:
+            return None
+        excerpt = truncate_excerpt(excerpt, max_chars=500)
+        return FetchedArticleItem(
+            external_id=None,
+            canonical_url=canonical,
+            url_hash=sha256_hex(canonical),
+            content_hash=compute_content_hash(title, excerpt),
+            title=title,
+            excerpt=excerpt,
+            author=None,
+            language=language[:16] if language else None,
+            image_url=image_url,
+            published_at=published_at,
+            raw_metadata={"feed_format": "sitemap"},
+        )
+
+    async def _persist_article_items(
+        self, source: NewsSource, parsed_items: list[FetchedArticleItem]
+    ) -> tuple[int, int]:
         created_articles: list[Article] = []
         deduped = 0
         seen_url_hashes: set[str] = set()
@@ -269,7 +399,7 @@ class NewsIngestionService:
                 self.session.add(art)
 
         await self.session.flush()
-        return len(created_articles), deduped, len(parsed_items)
+        return len(created_articles), deduped
 
     async def _ingest_social_payload(
         self,

@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
@@ -12,6 +12,15 @@ from app.models.intelligence import (
     SourcePlatform,
     SourceType,
 )
+
+# "RSS_FEED" was merged into NEWS_WEBSITE (the feed format lives in collection_method).
+_LEGACY_SOURCE_TYPES = {"RSS_FEED": SourceType.NEWS_WEBSITE.value}
+
+
+def normalize_legacy_source_type(value: Any) -> Any:
+    if isinstance(value, str):
+        return _LEGACY_SOURCE_TYPES.get(value.strip().upper(), value)
+    return value
 
 
 class NewsSourceCreate(BaseModel):
@@ -27,6 +36,10 @@ class NewsSourceCreate(BaseModel):
         default=Decimal("0.500"), ge=Decimal("0.000"), le=Decimal("1.000")
     )
     auth_config: dict[str, Any] | None = None
+
+    _legacy_source_type = field_validator("source_type", mode="before")(
+        normalize_legacy_source_type
+    )
 
     @field_validator("name")
     @classmethod
@@ -50,6 +63,10 @@ class NewsSourceUpdate(BaseModel):
         default=None, ge=Decimal("0.000"), le=Decimal("1.000")
     )
     auth_config: dict[str, Any] | None = None
+
+    _legacy_source_type = field_validator("source_type", mode="before")(
+        normalize_legacy_source_type
+    )
 
 
 class NewsSourceRead(BaseModel):
@@ -120,3 +137,38 @@ class SourcePollResponse(BaseModel):
     queued: bool
     task_id: str | None = None
     run: CollectionRunRead | None = None
+
+
+class SourceDiscoverRequest(BaseModel):
+    url: HttpUrl
+
+
+class DiscoveredPreviewItem(BaseModel):
+    title: str
+    url: str
+    published_at: datetime | None = None
+    image_url: str | None = None
+
+
+class DiscoveredSourceCandidate(BaseModel):
+    url: str
+    kind: Literal["RSS", "ATOM", "RDF", "SITEMAP", "JSON_API", "SOCIAL"]
+    title: str | None = None
+    suggested_name: str
+    platform: SourcePlatform
+    source_type: SourceType
+    collection_method: CollectionMethod
+    polling_interval_sec: int = 900
+    item_count: int = 0
+    latest_published_at: datetime | None = None
+    auto_collect: bool = True
+    already_added: bool = False
+    preview: list[DiscoveredPreviewItem] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class SourceDiscoverResponse(BaseModel):
+    input_url: str
+    site_name: str | None = None
+    candidates: list[DiscoveredSourceCandidate] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)

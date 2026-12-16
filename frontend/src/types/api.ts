@@ -192,9 +192,9 @@ export type SourcePlatform =
   | "X"
   | "YOUTUBE";
 
+/** Who the source is; how it is collected is `CollectionMethod`. */
 export type SourceType =
   | "NEWS_WEBSITE"
-  | "RSS_FEED"
   | "TIKTOK_ACCOUNT"
   | "FACEBOOK_PAGE"
   | "PUBLIC_FIGURE"
@@ -204,6 +204,7 @@ export type CollectionMethod =
   | "RSS"
   | "OFFICIAL_API"
   | "AUTHORIZED_INTEGRATION"
+  | "SITEMAP"
   | "MANUAL_IMPORT";
 
 export type AccessStatus =
@@ -277,6 +278,45 @@ export interface CollectionRunRead {
   error_message?: string | null;
   celery_task_id?: string | null;
   created_at: string;
+}
+
+export type DiscoveredSourceKind =
+  | "RSS"
+  | "ATOM"
+  | "RDF"
+  | "SITEMAP"
+  | "JSON_API"
+  | "SOCIAL";
+
+export interface DiscoveredPreviewItem {
+  title: string;
+  url: string;
+  published_at?: string | null;
+  image_url?: string | null;
+}
+
+export interface DiscoveredSourceCandidate {
+  url: string;
+  kind: DiscoveredSourceKind;
+  title?: string | null;
+  suggested_name: string;
+  platform: SourcePlatform;
+  source_type: SourceType;
+  collection_method: CollectionMethod;
+  polling_interval_sec: number;
+  item_count: number;
+  latest_published_at?: string | null;
+  auto_collect: boolean;
+  already_added: boolean;
+  preview: DiscoveredPreviewItem[];
+  warnings: string[];
+}
+
+export interface SourceDiscoverResponse {
+  input_url: string;
+  site_name?: string | null;
+  candidates: DiscoveredSourceCandidate[];
+  notes: string[];
 }
 
 export interface SourcePollResponse {

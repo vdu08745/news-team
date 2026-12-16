@@ -14,7 +14,11 @@ from app.models.intelligence import AccessStatus, CollectionRun, NewsSource
 from app.models.mixins import utcnow
 from app.modules.projects.repository import ProjectRepository
 from app.modules.sources.repository import SourceRepository
-from app.modules.sources.schemas import NewsSourceCreate, NewsSourceUpdate
+from app.modules.sources.schemas import (
+    NewsSourceCreate,
+    NewsSourceUpdate,
+    normalize_legacy_source_type,
+)
 from app.modules.users.service import record_audit_log
 
 
@@ -126,7 +130,7 @@ class SourceService:
         return await self.repo.list_sources(
             project_id=project_id,
             include_global=include_global,
-            source_type=source_type,
+            source_type=normalize_legacy_source_type(source_type),
             platform=platform,
             enabled=enabled,
             access_status=access_status,
@@ -185,6 +189,18 @@ class SourceService:
         if payload.auth_config is not None:
             source.auth_config_encrypted = encrypt_secret(json.dumps(payload.auth_config))
             changes["auth_config_updated"] = True
+
+        # Fixing a source's URL/method (or re-activating it) gives it a clean slate
+        # and schedules it right away instead of waiting out the failure backoff.
+        if source.enabled and (
+            "url" in changes
+            or "collection_method" in changes
+            or changes.get("access_status") == AccessStatus.ACTIVE.value
+        ):
+            source.consecutive_failures = 0
+            source.last_error = None
+            if source.collection_method != "MANUAL_IMPORT":
+                source.next_poll_at = utcnow()
 
         await record_audit_log(
             self.session,

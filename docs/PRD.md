@@ -57,7 +57,7 @@ Permissions are enforced at the **FastAPI backend** (per-endpoint and per-projec
 ## 4. Functional Requirements by Module
 
 ### 4.1 Module 1: News Intelligence
-- **Source Management:** CRUD for sources with `name`, `url`, `platform`, `source_type` (`NEWS_WEBSITE`, `RSS_FEED`, `TIKTOK_ACCOUNT`, `FACEBOOK_PAGE`, `PUBLIC_FIGURE`, `KOL_KOC_ACCOUNT`), `collection_method`, `enabled`, `polling_interval_seconds`, `access_status`, and `reliability_score`.
+- **Source Management:** CRUD for sources with `name`, `url`, `platform`, `source_type` (who the source is: `NEWS_WEBSITE`, `TIKTOK_ACCOUNT`, `FACEBOOK_PAGE`, `PUBLIC_FIGURE`, `KOL_KOC_ACCOUNT`), `collection_method` (how it is collected: `RSS`, `SITEMAP`, `OFFICIAL_API`, `AUTHORIZED_INTEGRATION`, `MANUAL_IMPORT`), `enabled`, `polling_interval_seconds`, `access_status`, and `reliability_score`.
 - **Ingestion & Normalization:** Periodic Celery Beat polling for RSS feeds and permitted APIs/social integrations; normalize fields (`title`, `canonical_url`, `author`, `published_at`, `language`, `excerpt`, `content_hash`, metadata).
 - **Deduplication:** URL canonicalization + content/title hashing + semantic near-duplicate checks to avoid redundant records.
 - **Copyright Guardrail:** Do not persist full copyrighted article bodies without explicit permission/license; store metadata, canonical links, permitted short excerpts, and original AI summaries.

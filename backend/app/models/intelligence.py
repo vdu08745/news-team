@@ -40,8 +40,9 @@ class SourcePlatform(StrEnum):
 
 
 class SourceType(StrEnum):
+    """Who the source is. *How* it is collected is CollectionMethod (RSS, SITEMAP, ...)."""
+
     NEWS_WEBSITE = "NEWS_WEBSITE"
-    RSS_FEED = "RSS_FEED"
     TIKTOK_ACCOUNT = "TIKTOK_ACCOUNT"
     FACEBOOK_PAGE = "FACEBOOK_PAGE"
     PUBLIC_FIGURE = "PUBLIC_FIGURE"
@@ -52,6 +53,7 @@ class CollectionMethod(StrEnum):
     RSS = "RSS"
     OFFICIAL_API = "OFFICIAL_API"
     AUTHORIZED_INTEGRATION = "AUTHORIZED_INTEGRATION"
+    SITEMAP = "SITEMAP"
     MANUAL_IMPORT = "MANUAL_IMPORT"
 
 

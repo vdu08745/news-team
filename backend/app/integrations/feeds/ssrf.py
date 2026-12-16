@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import html
 import ipaddress
@@ -196,7 +197,10 @@ def sha256_hex(value: str) -> str:
 def normalize_text(value: str | None) -> str:
     if not value:
         return ""
+    # Some publishers double-escape entities (e.g. "&amp;apos;"), so unescape up to twice.
     unescaped = html.unescape(value)
+    if "&" in unescaped:
+        unescaped = html.unescape(unescaped)
     stripped = _HTML_TAG_RE.sub(" ", unescaped)
     return _WHITESPACE_RE.sub(" ", stripped).strip()
 
@@ -228,7 +232,9 @@ async def safe_fetch_bytes(
     client: httpx.AsyncClient | None = None,
 ) -> tuple[str, bytes, str | None]:
     """Fetch URL with per-hop SSRF validation, manual redirect handling, and size cap."""
-    current_url = validate_outbound_url(url, resolver=resolver)
+    # DNS resolution is blocking; run it in a thread so a slow resolver cannot stall
+    # the event loop (and with it every other request served by this process).
+    current_url = await asyncio.to_thread(validate_outbound_url, url, resolver=resolver)
     owns_client = client is None
     active_client = client or httpx.AsyncClient(
         timeout=httpx.Timeout(timeout),
@@ -243,7 +249,9 @@ async def safe_fetch_bytes(
                 if not location:
                     raise SourceTransientError("Redirect response missing Location header")
                 next_url = urljoin(current_url, location)
-                current_url = validate_outbound_url(next_url, resolver=resolver)
+                current_url = await asyncio.to_thread(
+                    validate_outbound_url, next_url, resolver=resolver
+                )
                 continue
 
             if response.status_code in {401, 403}:
