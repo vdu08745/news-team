@@ -11,6 +11,7 @@ celery_app = Celery(
     "newsroom",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
+    include=["app.workers.tasks.phase2"],
 )
 
 celery_app.conf.update(
@@ -22,10 +23,28 @@ celery_app.conf.update(
     enable_utc=True,
     task_acks_late=True,
     worker_prefetch_multiplier=1,
+    task_routes={
+        "app.workers.tasks.phase2.dispatch_due_source_polls": {"queue": "ingest"},
+        "app.workers.tasks.phase2.poll_single_source": {"queue": "ingest"},
+        "app.workers.tasks.phase2.cluster_unassigned_items": {"queue": "ai"},
+        "app.workers.tasks.phase2.recompute_trend_scores": {"queue": "ai"},
+    },
     beat_schedule={
         "system-heartbeat-every-5m": {
             "task": "app.workers.celery_app.system_heartbeat",
             "schedule": 300.0,
+        },
+        "dispatch-due-source-polls-every-60s": {
+            "task": "app.workers.tasks.phase2.dispatch_due_source_polls",
+            "schedule": 60.0,
+        },
+        "cluster-unassigned-items-every-5m": {
+            "task": "app.workers.tasks.phase2.cluster_unassigned_items",
+            "schedule": 300.0,
+        },
+        "recompute-trend-scores-every-15m": {
+            "task": "app.workers.tasks.phase2.recompute_trend_scores",
+            "schedule": 900.0,
         },
     },
 )

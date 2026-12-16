@@ -106,10 +106,6 @@ export function ProjectsWorkspace() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Projects &amp; Channels
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage newsroom workspaces, multi-platform output channels, and
-            project role assignments.
-          </p>
         </div>
 
         {canCreateProject ? (

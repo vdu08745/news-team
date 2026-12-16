@@ -18,14 +18,13 @@ import type { PermissionCode } from "@/lib/rbac";
 export function PhasePreviewPage({
   title,
   phase,
-  description,
   requiredPermissions,
   plannedEndpoints,
   deliverables,
 }: {
   title: string;
   phase: 2 | 3 | 4 | 5;
-  description: string;
+  description?: string;
   requiredPermissions: readonly PermissionCode[];
   plannedEndpoints: readonly string[];
   deliverables: readonly string[];
@@ -44,7 +43,6 @@ export function PhasePreviewPage({
             </h1>
             <Badge variant="purple">Phase {phase} Roadmap</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600">{description}</p>
         </div>
         <Link href="/projects">
           <Button variant="outline" size="sm">

@@ -183,3 +183,246 @@ export interface ChannelUpdate {
   brand_config?: Record<string, unknown> | null;
   is_active?: boolean | null;
 }
+
+export type SourcePlatform =
+  | "WEB"
+  | "RSS"
+  | "TIKTOK"
+  | "FACEBOOK"
+  | "X"
+  | "YOUTUBE";
+
+export type SourceType =
+  | "NEWS_WEBSITE"
+  | "RSS_FEED"
+  | "TIKTOK_ACCOUNT"
+  | "FACEBOOK_PAGE"
+  | "PUBLIC_FIGURE"
+  | "KOL_KOC_ACCOUNT";
+
+export type CollectionMethod =
+  | "RSS"
+  | "OFFICIAL_API"
+  | "AUTHORIZED_INTEGRATION"
+  | "MANUAL_IMPORT";
+
+export type AccessStatus =
+  | "ACTIVE"
+  | "RATE_LIMITED"
+  | "AUTH_REQUIRED"
+  | "DISABLED"
+  | "ERROR"
+  | "UNSUPPORTED";
+
+export type VerificationStatus =
+  | "UNVERIFIED"
+  | "CORROBORATED"
+  | "CONFIRMED"
+  | "DISPUTED";
+
+export interface NewsSourceRead {
+  id: string;
+  project_id?: string | null;
+  name: string;
+  url: string;
+  platform: SourcePlatform;
+  source_type: SourceType;
+  collection_method: CollectionMethod;
+  enabled: boolean;
+  polling_interval_sec: number;
+  access_status: AccessStatus;
+  reliability_score: string | number;
+  has_auth_config: boolean;
+  last_polled_at?: string | null;
+  next_poll_at?: string | null;
+  consecutive_failures: number;
+  last_error?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NewsSourceCreate {
+  project_id?: string | null;
+  name: string;
+  url: string;
+  platform: SourcePlatform;
+  source_type: SourceType;
+  collection_method: CollectionMethod;
+  enabled?: boolean;
+  polling_interval_sec?: number;
+  reliability_score?: number;
+}
+
+export interface NewsSourceUpdate {
+  name?: string | null;
+  url?: string | null;
+  platform?: SourcePlatform | null;
+  source_type?: SourceType | null;
+  collection_method?: CollectionMethod | null;
+  enabled?: boolean | null;
+  polling_interval_sec?: number | null;
+  access_status?: AccessStatus | null;
+  reliability_score?: number | null;
+}
+
+export interface CollectionRunRead {
+  id: string;
+  source_id: string;
+  status: string;
+  started_at: string;
+  finished_at?: string | null;
+  items_fetched: number;
+  items_created: number;
+  items_deduplicated: number;
+  error_message?: string | null;
+  celery_task_id?: string | null;
+  created_at: string;
+}
+
+export interface SourcePollResponse {
+  source_id: string;
+  mode: string;
+  queued: boolean;
+  task_id?: string | null;
+  run?: CollectionRunRead | null;
+}
+
+export interface ArticleRead {
+  id: string;
+  source_id: string;
+  source_name?: string | null;
+  external_id?: string | null;
+  canonical_url: string;
+  url_hash: string;
+  content_hash: string;
+  title: string;
+  excerpt?: string | null;
+  ai_summary?: string | null;
+  author?: string | null;
+  language?: string | null;
+  image_url?: string | null;
+  published_at?: string | null;
+  fetched_at: string;
+  raw_metadata: Record<string, unknown>;
+  embedding_model?: string | null;
+  has_embedding: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialPostRead {
+  id: string;
+  source_id: string;
+  source_name?: string | null;
+  platform: string;
+  external_post_id: string;
+  post_url: string;
+  author_handle: string;
+  text_excerpt?: string | null;
+  media_thumbnail_url?: string | null;
+  engagement_metrics: {
+    views?: number;
+    likes?: number;
+    comments?: number;
+    shares?: number;
+  };
+  published_at?: string | null;
+  fetched_at: string;
+  has_embedding: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialPostImportRequest {
+  source_id: string;
+  posts: Array<{
+    platform?: SourcePlatform | null;
+    external_post_id: string;
+    post_url: string;
+    author_handle: string;
+    text_excerpt?: string | null;
+    engagement_metrics?: {
+      views: number;
+      likes: number;
+      comments: number;
+      shares: number;
+    };
+    published_at?: string | null;
+  }>;
+}
+
+export interface SocialPostImportResponse {
+  created: number;
+  deduplicated: number;
+  items: SocialPostRead[];
+}
+
+export interface EventEntity {
+  name: string;
+  type: string;
+  salience: number;
+}
+
+export interface TrendSnapshot {
+  ts: string;
+  score: number;
+  count: number;
+}
+
+export interface EventRead {
+  id: string;
+  project_id?: string | null;
+  title: string;
+  summary?: string | null;
+  category?: string | null;
+  entities: EventEntity[];
+  first_detected_at: string;
+  latest_updated_at: string;
+  trend_score: string | number;
+  verification_status: VerificationStatus;
+  article_count: number;
+  social_post_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventArticleItemRead {
+  article_id: string;
+  source_id: string;
+  source_name?: string | null;
+  title: string;
+  canonical_url: string;
+  excerpt?: string | null;
+  published_at?: string | null;
+  similarity_score: string | number;
+  added_at: string;
+}
+
+export interface EventSocialPostItemRead {
+  social_post_id: string;
+  source_id: string;
+  source_name?: string | null;
+  platform: string;
+  author_handle: string;
+  post_url: string;
+  text_excerpt?: string | null;
+  engagement_metrics: Record<string, number>;
+  published_at?: string | null;
+  similarity_score: string | number;
+  added_at: string;
+}
+
+export interface EventDetailRead extends EventRead {
+  trend_history: TrendSnapshot[];
+  articles: EventArticleItemRead[];
+  social_posts: EventSocialPostItemRead[];
+}
+
+export interface ReclusterResponse {
+  embedded_articles: number;
+  embedded_social_posts: number;
+  clustered_articles: number;
+  clustered_social_posts: number;
+  events_created: number;
+  events_updated: number;
+}

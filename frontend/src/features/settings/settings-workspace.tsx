@@ -72,10 +72,6 @@ export function SettingsWorkspace() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Settings &amp; Governance
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage user accounts, inspect RBAC permission matrices, and review
-            security audit trails.
-          </p>
         </div>
 
         <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">

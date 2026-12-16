@@ -53,9 +53,6 @@ export default function LoginPage() {
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
             AI Newsroom Platform
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Human-in-the-loop news-to-video editorial workspace
-          </p>
         </div>
 
         <Card className="border-slate-800 bg-white">

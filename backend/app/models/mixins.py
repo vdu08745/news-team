@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, JSON, String, Uuid
 from sqlalchemy.dialects.postgresql import INET, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -13,6 +14,7 @@ def utcnow() -> datetime:
 
 JSONBType = JSONB().with_variant(JSON(), "sqlite")
 INETType = INET().with_variant(String(45), "sqlite")
+VectorType = Vector(1536).with_variant(JSON(), "sqlite")
 
 
 class UUIDPrimaryKeyMixin:

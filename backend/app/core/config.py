@@ -65,6 +65,22 @@ class Settings(BaseSettings):
     rate_limit_auth_per_minute: int = 30
     rate_limit_api_per_minute: int = 240
 
+    # Ingestion & SSRF safety
+    ingestion_http_timeout_sec: float = 15.0
+    ingestion_max_response_bytes: int = 5 * 1024 * 1024
+    ingestion_user_agent: str = "AINewsroomBot/1.0 (+https://newsroom.dev)"
+
+    # AI / Embeddings / Clustering
+    embedding_provider: str = "local"  # local | openai
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
+    llm_provider: str = "mock"  # mock | openai | openai_compatible
+    llm_model: str = "gpt-4o-mini"
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    clustering_similarity_threshold: float = 0.82
+    clustering_lookback_hours: int = 72
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def parse_allowed_origins(cls, value: str | list[str]) -> list[str]:

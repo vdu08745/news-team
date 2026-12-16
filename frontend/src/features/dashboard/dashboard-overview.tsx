@@ -57,10 +57,6 @@ export function DashboardOverview() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Newsroom Dashboard
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Phase 1 Foundation live — manage projects, channels, team roles, and
-            monitor service readiness.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
