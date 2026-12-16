@@ -1,4 +1,7 @@
+"use client";
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 
@@ -15,17 +18,14 @@ export function Pagination({
   hasNext: boolean;
   onPageChange: (nextPage: number) => void;
 }) {
+  const t = useTranslations();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
-      <span>
-        <span className="font-medium text-foreground">{start}</span>–
-        <span className="font-medium text-foreground">{end}</span> of{" "}
-        <span className="font-medium text-foreground">{total}</span>
-      </span>
+      <span className="tabular-nums">{t("common.pagination.range", { start, end, total })}</span>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
@@ -34,10 +34,10 @@ export function Pagination({
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft />
-          Previous
+          {t("common.actions.previous")}
         </Button>
         <span className="px-1 tabular-nums">
-          Page {page} of {totalPages}
+          {t("common.pagination.page", { page, totalPages })}
         </span>
         <Button
           variant="outline"
@@ -45,7 +45,7 @@ export function Pagination({
           disabled={!hasNext}
           onClick={() => onPageChange(page + 1)}
         >
-          Next
+          {t("common.actions.next")}
           <ChevronRight />
         </Button>
       </div>

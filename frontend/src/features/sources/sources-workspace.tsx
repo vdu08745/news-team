@@ -71,14 +71,16 @@ import {
   AddSourceModal,
   EditSourceModal,
   PLATFORMS,
-  SOURCE_TYPE_LABELS,
+  SOURCE_TYPE_LABEL_KEYS,
 } from "@/features/sources/source-form-modals";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
+import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS } from "@/lib/rbac";
 import { formatDateTime } from "@/lib/utils";
 import type { NewsSourceRead } from "@/types/api";
 
 export function SourcesWorkspace() {
+  const { t, tx } = useI18n();
   const { activeProjectId } = useActiveProject();
   const { can } = usePermissions();
 
@@ -121,21 +123,28 @@ export function SourcesWorkspace() {
     const name = deleteTarget.name;
     await deleteSource.mutateAsync(deleteTarget.id);
     setDeleteTarget(null);
-    toast.success(`Deleted “${name}”`);
+    toast.success(t("sources.toast.deleted", { name }));
   };
 
   const handlePoll = (source: NewsSourceRead) => {
     toast.promise(pollSource.mutateAsync({ sourceId: source.id, mode: "sync" }), {
-      loading: `Polling ${source.name}…`,
+      loading: t("sources.toast.polling", { name: source.name }),
       success: (res) =>
         res.run
           ? {
-              message: `${source.name}: ${res.run.items_created} new item(s)`,
-              description: `Status ${res.run.status} · fetched ${res.run.items_fetched} · duplicates ${res.run.items_deduplicated}`,
+              message: t("sources.toast.pollSuccess", {
+                name: source.name,
+                count: res.run.items_created,
+              }),
+              description: t("sources.toast.pollDetail", {
+                status: tx(`sources.runStatus.${res.run.status}`, res.run.status),
+                fetched: res.run.items_fetched,
+                duplicates: res.run.items_deduplicated,
+              }),
             }
-          : { message: `${source.name}: queued background poll` },
+          : { message: t("sources.toast.pollQueued", { name: source.name }) },
       error: (err) => ({
-        message: `Polling ${source.name} failed`,
+        message: t("sources.toast.pollFailed", { name: source.name }),
         description: err instanceof Error ? err.message : undefined,
       }),
     });
@@ -146,14 +155,14 @@ export function SourcesWorkspace() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Sources &amp; Ingestion
+            {t("sources.page.title")}
           </h1>
         </div>
 
         {canWrite ? (
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
-            Add Source
+            {t("sources.page.addSource")}
           </Button>
         ) : null}
       </div>
@@ -164,11 +173,11 @@ export function SourcesWorkspace() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle>Configured Sources</CardTitle>
+              <CardTitle>{t("sources.list.title")}</CardTitle>
               <CardDescription>
                 {activeProjectId
-                  ? "Showing org-wide shared sources and active project sources."
-                  : "Showing all accessible sources across the organization."}
+                  ? t("sources.list.descriptionProject")
+                  : t("sources.list.descriptionAll")}
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -180,7 +189,7 @@ export function SourcesWorkspace() {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search name or URL..."
+                  placeholder={t("sources.filters.searchPlaceholder")}
                   className="h-8 w-52 pl-8 text-xs"
                 />
               </div>
@@ -192,10 +201,10 @@ export function SourcesWorkspace() {
                 }}
                 className="h-8 w-36 text-xs"
               >
-                <option value="">All Platforms</option>
+                <option value="">{t("sources.filters.allPlatforms")}</option>
                 {PLATFORMS.map((p) => (
                   <option key={p} value={p}>
-                    {p}
+                    {tx(`common.platforms.${p}`, p)}
                   </option>
                 ))}
               </NativeSelect>
@@ -207,12 +216,12 @@ export function SourcesWorkspace() {
                 }}
                 className="h-8 w-40 text-xs"
               >
-                <option value="">All Statuses</option>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="RATE_LIMITED">RATE_LIMITED</option>
-                <option value="AUTH_REQUIRED">AUTH_REQUIRED</option>
-                <option value="ERROR">ERROR</option>
-                <option value="UNSUPPORTED">UNSUPPORTED</option>
+                <option value="">{t("sources.filters.allStatuses")}</option>
+                <option value="ACTIVE">{t("common.accessStatus.ACTIVE")}</option>
+                <option value="RATE_LIMITED">{t("common.accessStatus.RATE_LIMITED")}</option>
+                <option value="AUTH_REQUIRED">{t("common.accessStatus.AUTH_REQUIRED")}</option>
+                <option value="ERROR">{t("common.accessStatus.ERROR")}</option>
+                <option value="UNSUPPORTED">{t("common.accessStatus.UNSUPPORTED")}</option>
               </NativeSelect>
             </div>
           </div>
@@ -227,13 +236,13 @@ export function SourcesWorkspace() {
             <div className="p-5">
               <EmptyState
                 icon={<Rss className="h-5 w-5" />}
-                title="No sources configured yet"
-                description="Paste any news site, category page, feed, or social profile URL. Feeds and sitemaps are detected automatically."
+                title={t("sources.empty.title")}
+                description={t("sources.empty.description")}
                 action={
                   canWrite ? (
                     <Button size="sm" onClick={() => setCreateOpen(true)}>
                       <Plus className="h-4 w-4" />
-                      Add First Source
+                      {t("sources.empty.addFirst")}
                     </Button>
                   ) : undefined
                 }
@@ -245,12 +254,12 @@ export function SourcesWorkspace() {
                 <Table>
                   <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                     <TableRow>
-                      <TableHead className="px-4 py-2.5">Source</TableHead>
-                      <TableHead className="px-4 py-2.5">Platform / Method</TableHead>
-                      <TableHead className="px-4 py-2.5">Status</TableHead>
-                      <TableHead className="px-4 py-2.5">Reliability</TableHead>
-                      <TableHead className="px-4 py-2.5">Last Polled</TableHead>
-                      <TableHead className="px-4 py-2.5 text-right">Actions</TableHead>
+                      <TableHead className="px-4 py-2.5">{t("sources.table.source")}</TableHead>
+                      <TableHead className="px-4 py-2.5">{t("sources.table.platformMethod")}</TableHead>
+                      <TableHead className="px-4 py-2.5">{t("sources.table.status")}</TableHead>
+                      <TableHead className="px-4 py-2.5">{t("sources.table.reliability")}</TableHead>
+                      <TableHead className="px-4 py-2.5">{t("sources.table.lastPolled")}</TableHead>
+                      <TableHead className="px-4 py-2.5 text-right">{t("sources.table.actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -264,7 +273,7 @@ export function SourcesWorkspace() {
                             {src.url}
                           </div>
                           {src.last_error ? (
-                            <div className="mt-1 max-w-xs truncate text-xs text-rose-600">
+                            <div className="mt-1 max-w-xs truncate text-xs text-destructive">
                               {src.last_error}
                             </div>
                           ) : null}
@@ -273,21 +282,26 @@ export function SourcesWorkspace() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <PlatformBadge platform={src.platform} />
                             <Badge variant="neutral">
-                              {src.collection_method}
+                              {tx(`sources.methods.${src.collection_method}`, src.collection_method)}
                             </Badge>
                           </div>
                           <div className="mt-1 text-xs text-muted-foreground">
-                            {SOURCE_TYPE_LABELS[src.source_type] ?? src.source_type} • every{" "}
-                            {Math.round(src.polling_interval_sec / 60)}m
+                            {SOURCE_TYPE_LABEL_KEYS[src.source_type]
+                              ? t(SOURCE_TYPE_LABEL_KEYS[src.source_type])
+                              : src.source_type}{" "}
+                            •{" "}
+                            {t("sources.table.every", {
+                              minutes: Math.round(src.polling_interval_sec / 60),
+                            })}
                           </div>
                         </TableCell>
                         <TableCell className="whitespace-normal px-4 py-3">
                           <div className="flex flex-col gap-1">
                             <AccessStatusBadge status={src.access_status} />
                             <span className="text-[11px] text-muted-foreground">
-                              {src.enabled ? "Enabled" : "Paused"}
+                              {src.enabled ? t("common.labels.enabled") : t("sources.table.paused")}
                               {src.consecutive_failures > 0
-                                ? ` • ${src.consecutive_failures} fail(s)`
+                                ? ` • ${t("sources.table.failures", { count: src.consecutive_failures })}`
                                 : ""}
                             </span>
                           </div>
@@ -298,7 +312,7 @@ export function SourcesWorkspace() {
                         <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
                           {src.last_polled_at
                             ? formatDateTime(src.last_polled_at)
-                            : "Never"}
+                            : t("common.labels.never")}
                         </TableCell>
                         <TableCell className="whitespace-normal px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1">
@@ -310,29 +324,29 @@ export function SourcesWorkspace() {
                                 onClick={() => handlePoll(src)}
                               >
                                 <Play />
-                                Poll
+                                {t("sources.actions.poll")}
                               </Button>
                             ) : null}
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon-sm" aria-label="Source actions">
+                                <Button variant="ghost" size="icon-sm" aria-label={t("sources.actions.menu")}>
                                   <MoreHorizontal />
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-44">
                                 <DropdownMenuItem onSelect={() => setRunsSource(src)}>
                                   <History />
-                                  Run history
+                                  {t("sources.actions.runHistory")}
                                 </DropdownMenuItem>
                                 {canWrite ? (
                                   <>
                                     <DropdownMenuItem onSelect={() => setEditSource(src)}>
                                       <Pencil />
-                                      Edit
+                                      {t("common.actions.edit")}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onSelect={() => handleToggleEnabled(src)}>
                                       <Power />
-                                      {src.enabled ? "Pause polling" : "Resume polling"}
+                                      {src.enabled ? t("sources.actions.pause") : t("sources.actions.resume")}
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
@@ -340,7 +354,7 @@ export function SourcesWorkspace() {
                                       onSelect={() => setDeleteTarget(src)}
                                     >
                                       <Trash2 />
-                                      Delete
+                                      {t("common.actions.delete")}
                                     </DropdownMenuItem>
                                   </>
                                 ) : null}
@@ -380,14 +394,14 @@ export function SourcesWorkspace() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{deleteTarget?.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The source stops being polled. Articles already collected from it are kept.
-            </AlertDialogDescription>
+            <AlertDialogTitle>
+              {t("sources.delete.title", { name: deleteTarget?.name ?? "" })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t("sources.delete.description")}</AlertDialogDescription>
           </AlertDialogHeader>
           <ErrorBanner error={deleteSource.error} />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={deleteSource.isPending}
@@ -396,7 +410,7 @@ export function SourcesWorkspace() {
                 void confirmDelete();
               }}
             >
-              {deleteSource.isPending ? "Deleting…" : "Delete source"}
+              {deleteSource.isPending ? t("common.actions.deleting") : t("sources.delete.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -417,6 +431,7 @@ function SourceRunsModal({
   source: NewsSourceRead | null;
   onClose: () => void;
 }) {
+  const { t, tx } = useI18n();
   const [page, setPage] = useState(1);
   const runsQuery = useSourceRuns(source?.id ?? null, page);
   const runs = runsQuery.data?.items ?? [];
@@ -425,8 +440,10 @@ function SourceRunsModal({
     <Modal
       open={Boolean(source)}
       onClose={onClose}
-      title={source ? `Collection Runs: ${source.name}` : "Collection Runs"}
-      description="Recent polling executions, deduplication counts, and error logs."
+      title={
+        source ? t("sources.runs.title", { name: source.name }) : t("sources.runs.titleFallback")
+      }
+      description={t("sources.runs.description")}
     >
       <ErrorBanner error={runsQuery.error} />
       {runsQuery.isLoading ? (
@@ -434,8 +451,8 @@ function SourceRunsModal({
       ) : runs.length === 0 ? (
         <EmptyState
           icon={<Activity className="h-5 w-5" />}
-          title="No runs recorded yet"
-          description="Trigger a manual poll or wait for Celery Beat to schedule the first run."
+          title={t("sources.runs.emptyTitle")}
+          description={t("sources.runs.emptyDescription")}
         />
       ) : (
         <div className="space-y-3">
@@ -452,19 +469,19 @@ function SourceRunsModal({
                         : "warning"
                     }
                   >
-                    {run.status}
+                    {tx(`sources.runStatus.${run.status}`, run.status)}
                   </Badge>
                   <span className="text-muted-foreground">
                     {formatDateTime(run.started_at)}
                   </span>
                 </div>
                 <div className="mt-1.5 flex gap-4 text-muted-foreground">
-                  <span>Fetched: {run.items_fetched}</span>
-                  <span>Created: {run.items_created}</span>
-                  <span>Deduped: {run.items_deduplicated}</span>
+                  <span>{t("sources.runs.fetched", { count: run.items_fetched })}</span>
+                  <span>{t("sources.runs.created", { count: run.items_created })}</span>
+                  <span>{t("sources.runs.deduped", { count: run.items_deduplicated })}</span>
                 </div>
                 {run.error_message ? (
-                  <p className="mt-1.5 rounded bg-rose-50 p-2 text-rose-700">
+                  <p className="mt-1.5 rounded bg-destructive/10 p-2 text-destructive">
                     {run.error_message}
                   </p>
                 ) : null}

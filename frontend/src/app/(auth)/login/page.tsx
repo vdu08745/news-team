@@ -3,8 +3,10 @@
 import { Loader2, Newspaper } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { ErrorBanner } from "@/components/shared/error-banner";
+import { PreferencesToolbar } from "@/components/shared/preferences-menu";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,9 +18,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthHydration, useLogin } from "@/hooks/use-auth";
+
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function LoginPage() {
+  const t = useTranslations();
   const router = useRouter();
   const hydrated = useAuthHydration();
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -44,26 +48,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+    <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+      <div className="absolute top-4 right-4">
+        <PreferencesToolbar />
+      </div>
       <div className="flex w-full max-w-sm flex-col gap-6">
         <div className="flex items-center gap-2 self-center font-medium">
           <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Newspaper className="size-4" />
           </div>
-          AI Newsroom
+          {t("common.appName")}
         </div>
 
         <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-xl">Welcome back</CardTitle>
-            <CardDescription>Sign in with your newsroom account</CardDescription>
+            <CardTitle className="text-xl">{t("auth.login.title")}</CardTitle>
+            <CardDescription>{t("auth.login.description")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="grid gap-5">
-              <ErrorBanner error={loginMutation.error} title="Authentication failed" />
+              <ErrorBanner error={loginMutation.error} title={t("auth.login.failed")} />
 
               <div className="grid gap-2">
-                <Label htmlFor="login-email">Email</Label>
+                <Label htmlFor="login-email">{t("auth.login.email")}</Label>
                 <Input
                   id="login-email"
                   type="email"
@@ -76,7 +83,7 @@ export default function LoginPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="login-password">Password</Label>
+                <Label htmlFor="login-password">{t("auth.login.password")}</Label>
                 <Input
                   id="login-password"
                   type="password"
@@ -89,14 +96,14 @@ export default function LoginPage() {
 
               <Button type="submit" className="w-full" size="lg" disabled={loginMutation.isPending}>
                 {loginMutation.isPending ? <Loader2 className="animate-spin" /> : null}
-                {loginMutation.isPending ? "Signing in…" : "Sign in"}
+                {loginMutation.isPending ? t("auth.login.submitting") : t("auth.login.submit")}
               </Button>
             </form>
           </CardContent>
         </Card>
 
         <p className="text-center text-xs text-balance text-muted-foreground">
-          Access is managed by your newsroom administrator.
+          {t("auth.login.footer")}
         </p>
       </div>
     </div>

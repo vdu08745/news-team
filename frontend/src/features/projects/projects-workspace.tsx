@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorBanner } from "@/components/shared/error-banner";
@@ -55,6 +56,7 @@ import {
 } from "@/features/projects/hooks";
 import { useUsersList } from "@/features/settings/hooks";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
+import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, ROLE_NAMES } from "@/lib/rbac";
 import { formatDateTime, slugify } from "@/lib/utils";
 import type {
@@ -77,6 +79,7 @@ const ASPECT_RATIOS: AspectRatio[] = ["9:16", "16:9", "1:1"];
 export function ProjectsWorkspace() {
   const { activeProjectId, setActiveProjectId } = useActiveProject();
   const { can } = usePermissions();
+  const t = useTranslations();
 
   const [page, setPage] = useState(1);
   const projectsQuery = useProjectsList(page, 10);
@@ -112,14 +115,14 @@ export function ProjectsWorkspace() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Projects &amp; Channels
+            {t("projects.page.title")}
           </h1>
         </div>
 
         {canCreateProject ? (
           <Button onClick={() => setCreateProjectOpen(true)}>
             <Plus className="h-4 w-4" />
-            New Project
+            {t("projects.page.newProject")}
           </Button>
         ) : null}
       </div>
@@ -127,7 +130,7 @@ export function ProjectsWorkspace() {
       {projectsQuery.error ? (
         <ErrorBanner
           error={projectsQuery.error}
-          title="Could not load projects"
+          title={t("projects.page.loadError")}
         />
       ) : null}
 
@@ -136,10 +139,10 @@ export function ProjectsWorkspace() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FolderKanban className="h-4 w-4 text-primary" />
-              Newsroom Projects
+              {t("projects.list.title")}
             </CardTitle>
             <CardDescription>
-              Select a project to inspect channels and team members.
+              {t("projects.list.description")}
             </CardDescription>
           </CardHeader>
 
@@ -149,8 +152,8 @@ export function ProjectsWorkspace() {
             <CardContent>
               <EmptyState
                 icon={<FolderKanban className="h-5 w-5" />}
-                title="No projects yet"
-                description="Create your first newsroom project to organize channels, sources, and production teams."
+                title={t("projects.list.emptyTitle")}
+                description={t("projects.list.emptyDescription")}
                 action={
                   canCreateProject ? (
                     <Button
@@ -158,7 +161,7 @@ export function ProjectsWorkspace() {
                       onClick={() => setCreateProjectOpen(true)}
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      Create Project
+                      {t("projects.list.createProject")}
                     </Button>
                   ) : undefined
                 }
@@ -186,11 +189,16 @@ export function ProjectsWorkspace() {
                             </span>
                             <ActiveBadge active={project.is_active} />
                             {isActiveWorkspace ? (
-                              <Badge variant="purple">Current Context</Badge>
+                              <Badge variant="purple">
+                                {t("projects.list.currentContext")}
+                              </Badge>
                             ) : null}
                           </div>
                           <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                            /{project.slug} · lang: {project.default_language}
+                            /{project.slug} ·{" "}
+                            {t("projects.list.language", {
+                              language: project.default_language,
+                            })}
                           </p>
                           {project.description ? (
                             <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
@@ -208,10 +216,10 @@ export function ProjectsWorkspace() {
                               variant="outline"
                               size="sm"
                               onClick={() => setActiveProjectId(project.id)}
-                              title="Switch global project context"
+                              title={t("projects.list.switchContext")}
                             >
                               <Check className="h-3.5 w-3.5" />
-                              Use
+                              {t("common.actions.use")}
                             </Button>
                           ) : null}
                           {canEditSelectedProject ? (
@@ -219,7 +227,7 @@ export function ProjectsWorkspace() {
                               variant="ghost"
                               size="sm"
                               onClick={() => setEditingProject(project)}
-                              title="Edit project"
+                              title={t("projects.list.editProject")}
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </Button>
@@ -248,8 +256,8 @@ export function ProjectsWorkspace() {
           {!selectedProject ? (
             <EmptyState
               icon={<Tv className="h-5 w-5" />}
-              title="Select a project"
-              description="Choose a project from the list to manage its output channels and assigned team members."
+              title={t("projects.detail.selectTitle")}
+              description={t("projects.detail.selectDescription")}
             />
           ) : (
             <Card>
@@ -257,8 +265,10 @@ export function ProjectsWorkspace() {
                 <div>
                   <CardTitle>{selectedProject.name}</CardTitle>
                   <CardDescription>
-                    Slug: {selectedProject.slug} · Created{" "}
-                    {formatDateTime(selectedProject.created_at)}
+                    {t("projects.detail.meta", {
+                      slug: selectedProject.slug,
+                      date: formatDateTime(selectedProject.created_at),
+                    })}
                   </CardDescription>
                 </div>
 
@@ -273,7 +283,7 @@ export function ProjectsWorkspace() {
                     }`}
                   >
                     <Tv className="h-3.5 w-3.5" />
-                    Channels
+                    {t("projects.detail.tabs.channels")}
                   </button>
                   <button
                     type="button"
@@ -285,7 +295,7 @@ export function ProjectsWorkspace() {
                     }`}
                   >
                     <Users className="h-3.5 w-3.5" />
-                    Members
+                    {t("projects.detail.tabs.members")}
                   </button>
                 </div>
               </CardHeader>
@@ -324,6 +334,7 @@ export function ProjectsWorkspace() {
 function ProjectChannelsPanel({ projectId }: { projectId: string }) {
   const { can } = usePermissions();
   const channelsQuery = useProjectChannels(projectId);
+  const t = useTranslations();
   const [createOpen, setCreateOpen] = useState(false);
   const [editingChannel, setEditingChannel] = useState<ChannelRead | null>(
     null
@@ -336,13 +347,12 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Output channels define platform target, aspect ratio, and default
-          duration.
+          {t("projects.channels.intro")}
         </p>
         {canWrite ? (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
-            Add Channel
+            {t("projects.channels.add")}
           </Button>
         ) : null}
       </div>
@@ -350,7 +360,7 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
       {channelsQuery.error ? (
         <ErrorBanner
           error={channelsQuery.error}
-          title="Could not load channels"
+          title={t("projects.channels.loadError")}
         />
       ) : null}
 
@@ -359,22 +369,32 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
       ) : channels.length === 0 ? (
         <EmptyState
           icon={<Tv className="h-5 w-5" />}
-          title="No channels configured"
-          description="Add a YouTube, TikTok, Facebook, Instagram, or generic output channel for this project."
+          title={t("projects.channels.emptyTitle")}
+          description={t("projects.channels.emptyDescription")}
         />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <Table>
             <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
               <TableRow>
-                <TableHead className="px-4 py-2.5 font-medium">Channel</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Platform</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Aspect</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Duration</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Status</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.channels.table.channel")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("common.labels.platform")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.channels.table.aspect")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.channels.table.duration")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("common.labels.status")}
+                </TableHead>
                 {canWrite ? (
                   <TableHead className="px-4 py-2.5 text-right font-medium">
-                    Actions
+                    {t("common.labels.actions")}
                   </TableHead>
                 ) : null}
               </TableRow>
@@ -392,7 +412,9 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
                     {channel.default_aspect_ratio}
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3 text-xs text-muted-foreground">
-                    {channel.default_duration_sec}s
+                    {t("projects.channels.durationValue", {
+                      seconds: channel.default_duration_sec,
+                    })}
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3">
                     <ActiveBadge active={channel.is_active} />
@@ -405,7 +427,7 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
                         onClick={() => setEditingChannel(channel)}
                       >
                         <Edit3 className="h-3.5 w-3.5" />
-                        Edit
+                        {t("common.actions.edit")}
                       </Button>
                     </TableCell>
                   ) : null}
@@ -437,6 +459,7 @@ function ProjectChannelsPanel({ projectId }: { projectId: string }) {
 function ProjectMembersPanel({ projectId }: { projectId: string }) {
   const { can } = usePermissions();
   const membersQuery = useProjectMembers(projectId);
+  const t = useTranslations();
   const removeMemberMutation = useRemoveProjectMember(projectId);
   const [assignOpen, setAssignOpen] = useState(false);
 
@@ -447,12 +470,12 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Assign newsroom roles scoped specifically to this project.
+          {t("projects.members.intro")}
         </p>
         {canManage ? (
           <Button size="sm" onClick={() => setAssignOpen(true)}>
             <UserPlus className="h-3.5 w-3.5" />
-            Assign Member
+            {t("projects.members.assign")}
           </Button>
         ) : null}
       </div>
@@ -460,13 +483,13 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
       {membersQuery.error ? (
         <ErrorBanner
           error={membersQuery.error}
-          title="Could not load members"
+          title={t("projects.members.loadError")}
         />
       ) : null}
       {removeMemberMutation.error ? (
         <ErrorBanner
           error={removeMemberMutation.error}
-          title="Could not remove member"
+          title={t("projects.members.removeError")}
         />
       ) : null}
 
@@ -475,20 +498,26 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
       ) : members.length === 0 ? (
         <EmptyState
           icon={<Users className="h-5 w-5" />}
-          title="No project members assigned"
-          description="Assign researchers, writers, editors, reviewers, or publishers to collaborate on this project."
+          title={t("projects.members.emptyTitle")}
+          description={t("projects.members.emptyDescription")}
         />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <Table>
             <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
               <TableRow>
-                <TableHead className="px-4 py-2.5 font-medium">Member</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Role</TableHead>
-                <TableHead className="px-4 py-2.5 font-medium">Assigned</TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.members.table.member")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.members.table.role")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 font-medium">
+                  {t("projects.members.table.assigned")}
+                </TableHead>
                 {canManage ? (
                   <TableHead className="px-4 py-2.5 text-right font-medium">
-                    Remove
+                    {t("projects.members.table.remove")}
                   </TableHead>
                 ) : null}
               </TableRow>
@@ -517,9 +546,10 @@ function ProjectMembersPanel({ projectId }: { projectId: string }) {
                         size="sm"
                         disabled={removeMemberMutation.isPending}
                         onClick={() => removeMemberMutation.mutate(member.id)}
-                        title="Remove member assignment"
+                        title={t("projects.members.removeTitle")}
+                        aria-label={t("projects.members.removeTitle")}
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                        <Trash2 className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                       </Button>
                     </TableCell>
                   ) : null}
@@ -549,6 +579,7 @@ function CreateProjectModal({
   onCreated: (project: ProjectRead) => void;
 }) {
   const createMutation = useCreateProject();
+  const t = useTranslations();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -579,23 +610,23 @@ function CreateProjectModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Create Newsroom Project"
-      description="Projects isolate channels, workflows, and team RBAC permissions."
+      title={t("projects.projectForm.createTitle")}
+      description={t("projects.projectForm.createDescription")}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {createMutation.error ? (
           <ErrorBanner
             error={createMutation.error}
-            title="Could not create project"
+            title={t("projects.projectForm.createError")}
           />
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="project-name">Project Name</Label>
+          <Label htmlFor="project-name">{t("projects.projectForm.name")}</Label>
           <Input
             id="project-name"
             required
-            placeholder="Tech Daily"
+            placeholder={t("projects.projectForm.namePlaceholder")}
             value={name}
             onChange={(e) => {
               const nextName = e.target.value;
@@ -609,7 +640,7 @@ function CreateProjectModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="project-slug">Slug</Label>
+            <Label htmlFor="project-slug">{t("projects.projectForm.slug")}</Label>
             <Input
               id="project-slug"
               required
@@ -623,7 +654,9 @@ function CreateProjectModal({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="project-lang">Default Language</Label>
+            <Label htmlFor="project-lang">
+              {t("projects.projectForm.defaultLanguage")}
+            </Label>
             <Input
               id="project-lang"
               required
@@ -636,10 +669,12 @@ function CreateProjectModal({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="project-desc">Description</Label>
+          <Label htmlFor="project-desc">
+            {t("projects.projectForm.description")}
+          </Label>
           <Input
             id="project-desc"
-            placeholder="Daily AI and software engineering coverage"
+            placeholder={t("projects.projectForm.descriptionPlaceholder")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -647,10 +682,12 @@ function CreateProjectModal({
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? "Creating..." : "Create Project"}
+            {createMutation.isPending
+              ? t("common.actions.creating")
+              : t("projects.projectForm.submitCreate")}
           </Button>
         </div>
       </form>
@@ -666,6 +703,7 @@ function EditProjectModal({
   onClose: () => void;
 }) {
   const updateMutation = useUpdateProject(project.id);
+  const t = useTranslations();
   const [name, setName] = useState(project.name);
   const [language, setLanguage] = useState(project.default_language);
   const [description, setDescription] = useState(project.description ?? "");
@@ -690,19 +728,21 @@ function EditProjectModal({
     <Modal
       open
       onClose={onClose}
-      title={`Edit ${project.name}`}
-      description={`Slug: ${project.slug}`}
+      title={t("projects.projectForm.editTitle", { name: project.name })}
+      description={t("projects.projectForm.slugDescription", {
+        slug: project.slug,
+      })}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {updateMutation.error ? (
           <ErrorBanner
             error={updateMutation.error}
-            title="Could not update project"
+            title={t("projects.projectForm.updateError")}
           />
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="edit-project-name">Name</Label>
+          <Label htmlFor="edit-project-name">{t("common.labels.name")}</Label>
           <Input
             id="edit-project-name"
             required
@@ -712,7 +752,9 @@ function EditProjectModal({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="edit-project-lang">Default Language</Label>
+          <Label htmlFor="edit-project-lang">
+            {t("projects.projectForm.defaultLanguage")}
+          </Label>
           <Input
             id="edit-project-lang"
             required
@@ -722,7 +764,9 @@ function EditProjectModal({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="edit-project-desc">Description</Label>
+          <Label htmlFor="edit-project-desc">
+            {t("projects.projectForm.description")}
+          </Label>
           <Input
             id="edit-project-desc"
             value={description}
@@ -737,15 +781,17 @@ function EditProjectModal({
             onChange={(e) => setIsActive(e.target.checked)}
             className="h-4 w-4 rounded border-border text-primary"
           />
-          Project is active
+          {t("projects.projectForm.isActive")}
         </label>
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="submit" disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? "Saving..." : "Save Changes"}
+            {updateMutation.isPending
+              ? t("common.actions.saving")
+              : t("common.actions.saveChanges")}
           </Button>
         </div>
       </form>
@@ -766,6 +812,7 @@ function ChannelFormModal({
 }) {
   const createMutation = useCreateChannel(projectId);
   const updateMutation = useUpdateChannel(projectId);
+  const { t, tx } = useI18n();
   const isEditing = Boolean(channel);
 
   const [name, setName] = useState(channel?.name ?? "");
@@ -817,22 +864,26 @@ function ChannelFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={isEditing ? `Edit ${channel?.name}` : "Create Output Channel"}
+      title={
+        isEditing
+          ? t("projects.channelForm.editTitle", { name: channel?.name ?? "" })
+          : t("projects.channelForm.createTitle")
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {activeError ? (
           <ErrorBanner
             error={activeError}
-            title="Channel action failed"
+            title={t("projects.channelForm.error")}
           />
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="channel-name">Channel Name</Label>
+          <Label htmlFor="channel-name">{t("projects.channelForm.name")}</Label>
           <Input
             id="channel-name"
             required
-            placeholder="Tech Daily Shorts"
+            placeholder={t("projects.channelForm.namePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -840,7 +891,9 @@ function ChannelFormModal({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label htmlFor="channel-platform">Platform</Label>
+            <Label htmlFor="channel-platform">
+              {t("common.labels.platform")}
+            </Label>
             <NativeSelect
               id="channel-platform"
               value={platform}
@@ -848,13 +901,15 @@ function ChannelFormModal({
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>
-                  {p}
+                  {tx(`common.platforms.${p}`, p)}
                 </option>
               ))}
             </NativeSelect>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="channel-ratio">Aspect Ratio</Label>
+            <Label htmlFor="channel-ratio">
+              {t("projects.channelForm.aspectRatio")}
+            </Label>
             <NativeSelect
               id="channel-ratio"
               value={aspectRatio}
@@ -868,7 +923,9 @@ function ChannelFormModal({
             </NativeSelect>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="channel-duration">Duration (sec)</Label>
+            <Label htmlFor="channel-duration">
+              {t("projects.channelForm.duration")}
+            </Label>
             <Input
               id="channel-duration"
               type="number"
@@ -889,20 +946,20 @@ function ChannelFormModal({
               onChange={(e) => setIsActive(e.target.checked)}
               className="h-4 w-4 rounded border-border text-primary"
             />
-            Channel is active
+            {t("projects.channelForm.isActive")}
           </label>
         ) : null}
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="submit" disabled={isPending}>
             {isPending
-              ? "Saving..."
+              ? t("common.actions.saving")
               : isEditing
-                ? "Save Changes"
-                : "Create Channel"}
+                ? t("common.actions.saveChanges")
+                : t("projects.channelForm.submitCreate")}
           </Button>
         </div>
       </form>
@@ -928,6 +985,7 @@ function AssignMemberModal({
     enabled: open && canReadUsers,
   });
   const assignMutation = useAssignProjectMember(projectId);
+  const { t, tx } = useI18n();
 
   const [userId, setUserId] = useState("");
   const [roleName, setRoleName] = useState<string>("WRITER");
@@ -960,20 +1018,22 @@ function AssignMemberModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Assign Project Member"
-      description="Grant a project-scoped role to a newsroom user."
+      title={t("projects.memberForm.title")}
+      description={t("projects.memberForm.description")}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {assignMutation.error ? (
           <ErrorBanner
             error={assignMutation.error}
-            title="Could not assign member"
+            title={t("projects.memberForm.error")}
           />
         ) : null}
 
         {canReadUsers && users.length > 0 ? (
           <div className="space-y-1.5">
-            <Label htmlFor="member-user-select">User</Label>
+            <Label htmlFor="member-user-select">
+              {t("projects.memberForm.user")}
+            </Label>
             <NativeSelect
               id="member-user-select"
               value={userId}
@@ -989,7 +1049,9 @@ function AssignMemberModal({
           </div>
         ) : (
           <div className="space-y-1.5">
-            <Label htmlFor="member-user-id">User UUID</Label>
+            <Label htmlFor="member-user-id">
+              {t("projects.memberForm.userId")}
+            </Label>
             <Input
               id="member-user-id"
               required
@@ -1001,7 +1063,7 @@ function AssignMemberModal({
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="member-role">Project Role</Label>
+          <Label htmlFor="member-role">{t("projects.memberForm.role")}</Label>
           <NativeSelect
             id="member-role"
             value={roleName}
@@ -1009,7 +1071,7 @@ function AssignMemberModal({
           >
             {ROLE_NAMES.map((role) => (
               <option key={role} value={role}>
-                {role}
+                {tx(`common.roles.${role}`, role)}
               </option>
             ))}
           </NativeSelect>
@@ -1017,10 +1079,12 @@ function AssignMemberModal({
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="submit" disabled={assignMutation.isPending}>
-            {assignMutation.isPending ? "Assigning..." : "Assign Role"}
+            {assignMutation.isPending
+              ? t("projects.memberForm.assigning")
+              : t("projects.memberForm.submit")}
           </Button>
         </div>
       </form>

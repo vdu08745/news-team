@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
+import { PreferencesToolbar } from "@/components/shared/preferences-menu";
 import { RoleBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -63,6 +64,7 @@ import {
   useLogout,
   usePermissions,
 } from "@/hooks/use-auth";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { NAV_ITEMS, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -109,6 +111,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { projects, activeProjectId, setActiveProjectId } = useActiveProject();
   const { canAny } = usePermissions();
   const healthQuery = useBackendHealth();
+  const { t } = useI18n();
+  const navLabel = (item: NavItem) => t(`nav.items.${item.id}.label` as MessageKey);
 
   useEffect(() => {
     if (hydrated && !accessToken) {
@@ -127,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
           <Loader2 className="size-6 animate-spin" />
-          <span>Loading newsroom workspace…</span>
+          <span>{t("nav.shell.loadingWorkspace")}</span>
         </div>
       </div>
     );
@@ -177,9 +181,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <Newspaper className="size-4" />
                     </div>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">AI Newsroom</span>
+                      <span className="truncate font-semibold">{t("common.appName")}</span>
                       <span className="truncate text-xs text-muted-foreground">
-                        {activeProject?.name ?? "No project selected"}
+                        {activeProject?.name ?? t("nav.shell.noProjectSelected")}
                       </span>
                     </div>
                     <ChevronsUpDown className="ml-auto" />
@@ -192,10 +196,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   sideOffset={4}
                 >
                   <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Projects
+                    {t("nav.shell.projects")}
                   </DropdownMenuLabel>
                   {projects.length === 0 ? (
-                    <DropdownMenuItem disabled>No projects yet</DropdownMenuItem>
+                    <DropdownMenuItem disabled>{t("nav.shell.noProjects")}</DropdownMenuItem>
                   ) : (
                     projects.map((proj) => (
                       <DropdownMenuItem
@@ -215,7 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <DropdownMenuItem asChild>
                     <Link href="/projects" className="gap-2">
                       <FolderKanban className="size-4" />
-                      Manage projects
+                      {t("nav.shell.manageProjects")}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -232,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             }
             return (
               <SidebarGroup key={section}>
-                <SidebarGroupLabel>{section}</SidebarGroupLabel>
+                <SidebarGroupLabel>{t(`nav.sections.${section}`)}</SidebarGroupLabel>
                 <SidebarMenu>
                   {sectionItems.map((item) => {
                     const Icon = ICON_MAP[item.href] ?? LayoutDashboard;
@@ -241,16 +245,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <SidebarMenuButton
                           asChild
                           isActive={isActivePath(pathname, item.href)}
-                          tooltip={item.label}
+                          tooltip={navLabel(item)}
                         >
                           <Link href={item.href}>
                             <Icon />
-                            <span>{item.label}</span>
+                            <span>{navLabel(item)}</span>
                           </Link>
                         </SidebarMenuButton>
                         {item.phase > 2 ? (
                           <SidebarMenuBadge className="text-[10px] text-muted-foreground">
-                            Soon
+                            {t("nav.shell.soon")}
                           </SidebarMenuBadge>
                         ) : null}
                       </SidebarMenuItem>
@@ -304,7 +308,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <DropdownMenuItem asChild>
                     <Link href="/settings">
                       <Settings />
-                      Settings
+                      {t("nav.shell.settings")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -313,7 +317,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     variant="destructive"
                   >
                     <LogOut />
-                    Sign out
+                    {t("nav.shell.signOut")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -328,9 +332,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-medium">{currentItem?.label ?? "AI Newsroom"}</h1>
+            <h1 className="truncate text-sm font-medium">{currentItem ? navLabel(currentItem) : t("common.appName")}</h1>
           </div>
           <BackendStatus health={healthQuery.data} isError={healthQuery.isError} />
+          <Separator orientation="vertical" className="mx-1 hidden data-[orientation=vertical]:h-4 sm:block" />
+          <PreferencesToolbar />
         </header>
 
         <main className="flex-1 p-4 lg:p-6">{children}</main>
@@ -346,12 +352,17 @@ function BackendStatus({
   health?: { ok: boolean; status: string; checks: Record<string, string> };
   isError: boolean;
 }) {
-  const label = health?.ok ? "API ready" : isError ? "API offline" : "Degraded";
+  const { t } = useI18n();
+  const label = health?.ok
+    ? t("nav.shell.apiReady")
+    : isError
+      ? t("nav.shell.apiOffline")
+      : t("nav.shell.apiDegraded");
   const detail = health
     ? `API: ${health.status} (${Object.entries(health.checks)
         .map(([k, v]) => `${k}=${v}`)
         .join(", ")})`
-    : "Checking backend readiness…";
+    : t("nav.shell.checkingBackend");
 
   return (
     <Tooltip>

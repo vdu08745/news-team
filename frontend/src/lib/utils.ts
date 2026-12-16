@@ -2,6 +2,8 @@
 // app code keeps using "@/lib/utils".
 export { cn } from "cn";
 
+import { currentIntlLocale } from "@/i18n/config";
+
 export function formatDateTime(value?: string | null): string {
   if (!value) {
     return "—";
@@ -10,13 +12,18 @@ export function formatDateTime(value?: string | null): string {
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(currentIntlLocale(), {
     year: "numeric",
     month: "short",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+}
+
+/** Locale-aware number formatting (1.234 in Vietnamese, 1,234 in English). */
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(currentIntlLocale(), options).format(value);
 }
 
 export function slugify(input: string): string {

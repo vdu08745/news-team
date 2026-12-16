@@ -1,0 +1,714 @@
+{
+  "common": {
+    "appName": "AI Newsroom",
+    "actions": {
+      "save": "Lưu",
+      "saveChanges": "Lưu thay đổi",
+      "saving": "Đang lưu…",
+      "cancel": "Huỷ",
+      "close": "Đóng",
+      "create": "Tạo",
+      "creating": "Đang tạo…",
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "deleting": "Đang xoá…",
+      "confirm": "Xác nhận",
+      "back": "Quay lại",
+      "next": "Sau",
+      "previous": "Trước",
+      "retry": "Thử lại",
+      "refresh": "Làm mới",
+      "search": "Tìm kiếm",
+      "open": "Mở",
+      "use": "Chọn",
+      "manage": "Quản lý",
+      "add": "Thêm",
+      "remove": "Gỡ",
+      "loading": "Đang tải…"
+    },
+    "labels": {
+      "name": "Tên",
+      "email": "Email",
+      "status": "Trạng thái",
+      "actions": "Thao tác",
+      "platform": "Nền tảng",
+      "source": "Nguồn",
+      "published": "Xuất bản",
+      "created": "Ngày tạo",
+      "updated": "Cập nhật",
+      "none": "Không có",
+      "never": "Chưa bao giờ",
+      "all": "Tất cả",
+      "enabled": "Đang bật",
+      "disabled": "Đã tắt",
+      "active": "Hoạt động",
+      "inactive": "Ngừng hoạt động",
+      "yes": "Có",
+      "no": "Không",
+      "unknown": "Không rõ"
+    },
+    "pagination": {
+      "range": "{start}–{end} / {total}",
+      "page": "Trang {page} / {totalPages}"
+    },
+    "errors": {
+      "generic": "Đã xảy ra lỗi",
+      "requestId": "Mã yêu cầu: {id}",
+      "actionFailed": "Không thể thực hiện thao tác"
+    },
+    "accessStatus": {
+      "ACTIVE": "Hoạt động",
+      "RATE_LIMITED": "Bị giới hạn",
+      "AUTH_REQUIRED": "Cần xác thực",
+      "DISABLED": "Đã tắt",
+      "ERROR": "Lỗi",
+      "UNSUPPORTED": "Không hỗ trợ"
+    },
+    "verification": {
+      "UNVERIFIED": "Chưa xác minh",
+      "CORROBORATED": "Có đối chứng",
+      "CONFIRMED": "Đã xác nhận",
+      "DISPUTED": "Đang tranh cãi"
+    },
+    "roles": {
+      "ADMIN": "Quản trị",
+      "MANAGER": "Quản lý",
+      "RESEARCHER": "Nghiên cứu",
+      "WRITER": "Biên kịch",
+      "EDITOR": "Biên tập",
+      "REVIEWER": "Kiểm duyệt",
+      "PUBLISHER": "Xuất bản"
+    },
+    "platforms": {
+      "YOUTUBE": "YouTube",
+      "TIKTOK": "TikTok",
+      "FACEBOOK": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "RSS": "RSS",
+      "WEB": "Web",
+      "X": "X",
+      "GENERIC": "Khác"
+    },
+    "preferences": {
+      "theme": "Giao diện",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Theo hệ thống",
+      "language": "Ngôn ngữ",
+      "toggleTheme": "Đổi giao diện",
+      "toggleLanguage": "Đổi ngôn ngữ"
+    }
+  },
+  "nav": {
+    "sections": {
+      "Overview": "Tổng quan",
+      "Intelligence": "Theo dõi tin",
+      "Production": "Sản xuất",
+      "Operations": "Vận hành"
+    },
+    "items": {
+      "dashboard": {
+        "label": "Bảng điều khiển",
+        "description": "Tình trạng hệ thống, dự án đang hoạt động và mức sẵn sàng."
+      },
+      "news": {
+        "label": "Tin tức",
+        "description": "Bài viết đã chuẩn hoá từ RSS và các website được phép."
+      },
+      "trending": {
+        "label": "Xu hướng",
+        "description": "Sự kiện được gom cụm theo ngữ nghĩa và điểm xu hướng."
+      },
+      "competitors": {
+        "label": "Đối thủ",
+        "description": "Theo dõi hoạt động mạng xã hội của KOL/KOC và đối thủ."
+      },
+      "research": {
+        "label": "Nghiên cứu",
+        "description": "Xác minh bằng chứng, mâu thuẫn thông tin và ghi chú nghiên cứu."
+      },
+      "scripts": {
+        "label": "Kịch bản",
+        "description": "Viết kịch bản AI theo từng cảnh và quản lý phiên bản."
+      },
+      "voices": {
+        "label": "Giọng đọc",
+        "description": "Tổng hợp giọng nói (TTS) từ nhiều nhà cung cấp."
+      },
+      "videos": {
+        "label": "Video",
+        "description": "Dựng video theo mẫu với FFmpeg/Remotion."
+      },
+      "reviews": {
+        "label": "Kiểm duyệt",
+        "description": "Các bước duyệt có con người và góp ý theo mốc thời gian."
+      },
+      "publishing": {
+        "label": "Xuất bản",
+        "description": "Lịch đăng, kênh đích và hàng đợi thử lại."
+      },
+      "projects": {
+        "label": "Dự án",
+        "description": "Quản lý dự án, kênh đầu ra và thành viên."
+      },
+      "sources": {
+        "label": "Nguồn tin",
+        "description": "Feed RSS, sitemap và tình trạng lấy tin."
+      },
+      "settings": {
+        "label": "Cài đặt",
+        "description": "Người dùng, phân quyền, tình trạng hệ thống và nhật ký."
+      }
+    },
+    "shell": {
+      "loadingWorkspace": "Đang tải không gian làm việc…",
+      "noProjectSelected": "Chưa chọn dự án",
+      "projects": "Dự án",
+      "noProjects": "Chưa có dự án nào",
+      "manageProjects": "Quản lý dự án",
+      "settings": "Cài đặt",
+      "signOut": "Đăng xuất",
+      "soon": "Sắp có",
+      "apiReady": "API sẵn sàng",
+      "apiOffline": "API mất kết nối",
+      "apiDegraded": "Hoạt động hạn chế",
+      "checkingBackend": "Đang kiểm tra backend…"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Chào mừng trở lại",
+      "description": "Đăng nhập bằng tài khoản tòa soạn của bạn",
+      "failed": "Đăng nhập thất bại",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "submit": "Đăng nhập",
+      "submitting": "Đang đăng nhập…",
+      "footer": "Quyền truy cập do quản trị viên tòa soạn cấp."
+    }
+  },
+  "dashboard": {
+    "title": "Bảng điều khiển tòa soạn",
+    "actions": {
+      "projectsChannels": "Dự án & Kênh"
+    },
+    "kpi": {
+      "projects": "Dự án được truy cập",
+      "activeProject": "Đang chọn: {name}",
+      "noneActive": "Chưa chọn dự án",
+      "channels": "Kênh của dự án",
+      "channelsHint": "Kênh đầu ra đã cấu hình",
+      "team": "Thành viên",
+      "teamHint": "Vai trò gán theo dự án",
+      "permissions": "Quyền hiệu lực"
+    },
+    "health": {
+      "title": "Tình trạng backend (/health/ready)",
+      "description": "Trạng thái trực tiếp của PostgreSQL (pgvector), Redis và kho lưu trữ S3/MinIO.",
+      "checking": "Đang kiểm tra dịch vụ…",
+      "unreachable": "Không kết nối được backend /health/ready. Hãy kiểm tra máy chủ FastAPI đang chạy ở cổng 8000.",
+      "services": {
+        "database": "Cơ sở dữ liệu",
+        "redis": "Redis",
+        "storage": "Lưu trữ"
+      },
+      "statuses": {
+        "ok": "ổn định",
+        "error": "lỗi"
+      }
+    },
+    "channels": {
+      "title": "Kênh của dự án đang chọn",
+      "noProjectHint": "Chọn hoặc tạo dự án để cấu hình kênh đầu ra.",
+      "noProject": "Chưa chọn dự án. Vào mục Dự án để tạo thương hiệu đầu tiên.",
+      "empty": "Chưa có kênh nào cho {name}."
+    },
+    "modules": {
+      "title": "Phân hệ & lộ trình",
+      "description": "Toàn bộ {count} trang làm việc, điều hướng theo phân quyền RBAC.",
+      "live": "Đang chạy",
+      "phase": "Giai đoạn {phase}"
+    }
+  },
+  "news": {
+    "list": {
+      "title": "Bài viết đã thu thập",
+      "count": "Đã lập chỉ mục {count} bài viết"
+    },
+    "filters": {
+      "searchPlaceholder": "Tìm theo tiêu đề, đoạn trích, tác giả...",
+      "allSources": "Tất cả nguồn tin"
+    },
+    "empty": {
+      "title": "Chưa có bài viết nào",
+      "description": "Hãy cấu hình nguồn tin RSS hoặc Website API trong mục Nguồn tin và lấy tin để hiển thị bài viết tại đây."
+    },
+    "item": {
+      "embedded": "Đã nhúng vector",
+      "pendingVector": "Chờ nhúng vector",
+      "byAuthor": "bởi {author}",
+      "source": "Nguồn"
+    },
+    "detail": {
+      "fallbackTitle": "Chi tiết bài viết",
+      "excerpt": "Đoạn trích được phép",
+      "aiSummary": "Tóm tắt trung lập bằng AI",
+      "hash": "hash: {hash}…",
+      "openCanonical": "Mở URL gốc"
+    }
+  },
+  "trending": {
+    "title": "Sự kiện xu hướng",
+    "actions": {
+      "recluster": "Gom cụm & chấm điểm ngay",
+      "clustering": "Đang gom cụm...",
+      "dismiss": "Ẩn",
+      "closeDrawer": "Đóng bảng chi tiết",
+      "openSource": "Mở nguồn"
+    },
+    "toast": {
+      "clustered": "Đã gom cụm {articles} bài viết và {posts} bài đăng MXH ({created} sự kiện mới, {updated} sự kiện được cập nhật)."
+    },
+    "list": {
+      "title": "Sự kiện đã gom cụm",
+      "count": "Phát hiện {count} sự kiện",
+      "counts": "{articles} bài viết • {posts} bài đăng MXH"
+    },
+    "filters": {
+      "searchPlaceholder": "Tìm sự kiện...",
+      "allVerification": "Mọi trạng thái xác minh",
+      "sortTrendScore": "Điểm xu hướng cao nhất",
+      "sortRecent": "Mới nhất"
+    },
+    "empty": {
+      "title": "Chưa có sự kiện xu hướng",
+      "description": "Hãy thu thập bài viết hoặc bài đăng MXH trước, sau đó chạy gom cụm để nhóm các tin liên quan thành sự kiện."
+    },
+    "detail": {
+      "title": "Nguồn của sự kiện & lịch sử điểm",
+      "description": "Các bài liên quan và ảnh chụp điểm xu hướng",
+      "score": "Điểm: {score}",
+      "scoreEvolution": "Diễn biến điểm xu hướng",
+      "historyPoint": "{time} • Điểm {score} ({count} mục)",
+      "articles": "Bài viết trong sự kiện ({count})",
+      "socialPosts": "Bài đăng MXH ({count})",
+      "source": "Nguồn",
+      "similarity": "tương đồng {score}"
+    },
+    "categories": {
+      "GENERAL": "Tổng hợp",
+      "ENTERTAINMENT": "Giải trí",
+      "CELEBRITY": "Sao",
+      "MUSIC": "Âm nhạc",
+      "FILM": "Điện ảnh",
+      "TV": "Truyền hình",
+      "SPORTS": "Thể thao",
+      "LIFESTYLE": "Đời sống",
+      "TECHNOLOGY": "Công nghệ",
+      "FINANCE": "Tài chính",
+      "POLICY": "Chính sách",
+      "BUSINESS": "Kinh doanh",
+      "WORLD": "Thế giới"
+    }
+  },
+  "competitors": {
+    "title": "Theo dõi đối thủ",
+    "actions": {
+      "importSocialPost": "Nhập bài đăng MXH",
+      "importPost": "Nhập bài đăng",
+      "importing": "Đang nhập..."
+    },
+    "list": {
+      "title": "Bài đăng MXH đang theo dõi",
+      "count": "Đang theo dõi {count} bài đăng"
+    },
+    "filters": {
+      "searchPlaceholder": "Tìm theo tài khoản hoặc nội dung...",
+      "allPlatforms": "Tất cả nền tảng"
+    },
+    "empty": {
+      "title": "Chưa theo dõi bài đăng MXH nào",
+      "description": "Nhập bài đăng từ nguồn tin KOL/đối thủ được phép hoặc cấu hình tích hợp API chính thức."
+    },
+    "table": {
+      "authorPlatform": "Tác giả / Nền tảng",
+      "excerpt": "Đoạn trích",
+      "engagement": "Tương tác",
+      "published": "Đăng lúc",
+      "link": "Liên kết"
+    },
+    "engagement": {
+      "views": "{count} lượt xem",
+      "likes": "{count} lượt thích",
+      "comments": "{count} bình luận",
+      "shares": "{count} chia sẻ"
+    },
+    "form": {
+      "title": "Nhập bài đăng MXH của đối thủ / KOL",
+      "description": "Nhập thủ công một bài đăng công khai vào nguồn tin đã cấu hình, đúng quy định.",
+      "source": "Nguồn tin",
+      "noSources": "Chưa có nguồn tin nào (hãy tạo trước)",
+      "externalPostId": "ID bài đăng gốc",
+      "authorHandle": "Tài khoản tác giả",
+      "postUrl": "URL bài đăng",
+      "excerpt": "Đoạn trích / Chú thích",
+      "excerptPlaceholder": "Chú thích ngắn hoặc đoạn trích lời thoại...",
+      "views": "Lượt xem",
+      "likes": "Lượt thích"
+    }
+  },
+  "sources": {
+    "page": {
+      "title": "Nguồn tin & thu thập",
+      "addSource": "Thêm nguồn tin"
+    },
+    "list": {
+      "title": "Nguồn tin đã cấu hình",
+      "descriptionProject": "Đang hiển thị nguồn tin dùng chung của tổ chức và nguồn tin của dự án hiện tại.",
+      "descriptionAll": "Đang hiển thị tất cả nguồn tin bạn có quyền truy cập trong tổ chức."
+    },
+    "filters": {
+      "searchPlaceholder": "Tìm theo tên hoặc URL...",
+      "allPlatforms": "Tất cả nền tảng",
+      "allStatuses": "Tất cả trạng thái"
+    },
+    "empty": {
+      "title": "Chưa có nguồn tin nào",
+      "description": "Dán URL trang tin, chuyên mục, feed hoặc trang mạng xã hội bất kỳ. Feed và sitemap sẽ được dò tìm tự động.",
+      "addFirst": "Thêm nguồn tin đầu tiên"
+    },
+    "table": {
+      "source": "Nguồn tin",
+      "platformMethod": "Nền tảng / cách lấy tin",
+      "status": "Trạng thái",
+      "reliability": "Độ tin cậy",
+      "lastPolled": "Lấy tin lần cuối",
+      "actions": "Thao tác",
+      "every": "mỗi {minutes} phút",
+      "paused": "Đã tạm dừng",
+      "failures": "{count} lần lỗi"
+    },
+    "actions": {
+      "poll": "Lấy tin",
+      "menu": "Thao tác với nguồn tin",
+      "runHistory": "Lịch sử lấy tin",
+      "pause": "Tạm dừng lấy tin",
+      "resume": "Tiếp tục lấy tin"
+    },
+    "toast": {
+      "deleted": "Đã xoá “{name}”",
+      "polling": "Đang lấy tin từ {name}…",
+      "pollSuccess": "{name}: {count} mục mới",
+      "pollDetail": "Trạng thái {status} · đã lấy {fetched} · trùng lặp {duplicates}",
+      "pollQueued": "{name}: đã đưa vào hàng đợi lấy tin nền",
+      "pollFailed": "Lấy tin từ {name} thất bại"
+    },
+    "delete": {
+      "title": "Xoá “{name}”?",
+      "description": "Nguồn tin sẽ ngừng được lấy tin. Các bài viết đã thu thập từ nguồn này vẫn được giữ lại.",
+      "confirm": "Xoá nguồn tin"
+    },
+    "runs": {
+      "title": "Lịch sử lấy tin: {name}",
+      "titleFallback": "Lịch sử lấy tin",
+      "description": "Các lần lấy tin gần đây, số mục trùng lặp và nhật ký lỗi.",
+      "emptyTitle": "Chưa có lần lấy tin nào",
+      "emptyDescription": "Hãy lấy tin thủ công hoặc chờ Celery Beat lên lịch lần chạy đầu tiên.",
+      "fetched": "Đã lấy: {count}",
+      "created": "Đã tạo: {count}",
+      "deduped": "Trùng lặp: {count}"
+    },
+    "runStatus": {
+      "RUNNING": "Đang chạy",
+      "SUCCESS": "Thành công",
+      "PARTIAL": "Một phần",
+      "FAILED": "Thất bại"
+    },
+    "sourceTypes": {
+      "NEWS_WEBSITE": "Trang tin tức",
+      "TIKTOK_ACCOUNT": "Tài khoản TikTok",
+      "FACEBOOK_PAGE": "Trang Facebook",
+      "PUBLIC_FIGURE": "Người nổi tiếng",
+      "KOL_KOC_ACCOUNT": "KOL / KOC / nhà sáng tạo"
+    },
+    "methods": {
+      "RSS": "RSS",
+      "SITEMAP": "Sitemap",
+      "OFFICIAL_API": "API chính thức",
+      "AUTHORIZED_INTEGRATION": "Tích hợp được cấp quyền",
+      "MANUAL_IMPORT": "Nhập thủ công"
+    },
+    "methodHints": {
+      "RSS": "Lấy tin từ feed RSS/Atom.",
+      "SITEMAP": "Lấy tin từ sitemap XML; tiêu đề và tóm tắt được đọc từ trang của từng bài viết mới.",
+      "OFFICIAL_API": "Lấy tin từ API JSON được phép sử dụng.",
+      "AUTHORIZED_INTEGRATION": "Dùng thông tin xác thực mà bạn được phép sử dụng.",
+      "MANUAL_IMPORT": "Không tự động lấy tin; bài đăng được nhập thủ công."
+    },
+    "form": {
+      "name": "Tên nguồn tin",
+      "url": "URL feed / sitemap / trang cá nhân",
+      "sourceType": "Loại nguồn",
+      "interval": "Chu kỳ lấy tin (phút)",
+      "reliability": "Độ tin cậy (0–1)",
+      "platform": "Nền tảng",
+      "collectionMethod": "Cách lấy tin",
+      "showAdvanced": "Hiện cài đặt nâng cao",
+      "hideAdvanced": "Ẩn cài đặt nâng cao",
+      "scopeToProject": "Chỉ dùng cho dự án hiện tại (bỏ chọn = dùng chung cho cả tổ chức)"
+    },
+    "add": {
+      "titleDiscover": "Thêm nguồn tin",
+      "titleConfigure": "Xác nhận cài đặt nguồn tin",
+      "descriptionDiscover": "Dán URL trang chủ, chuyên mục, feed, sitemap hoặc trang Facebook/TikTok.",
+      "descriptionConfigure": "Kiểm tra các cài đặt đã dò được trước khi lưu.",
+      "urlPlaceholder": "VD: https://kenh14.vn hoặc https://znews.vn/giai-tri.html",
+      "detect": "Dò tìm",
+      "detecting": "Đang dò tìm…",
+      "detectingHint": "Đang tìm feed RSS, sitemap và trang mạng xã hội. Với trang không có RSS hoặc tải chậm, việc này có thể mất tới 30 giây.",
+      "skipDetection": "Bỏ qua dò tìm và nhập thông tin thủ công",
+      "submit": "Thêm nguồn tin"
+    },
+    "discovery": {
+      "resultsFor": "Kết quả cho",
+      "optionsCount": " ({count} lựa chọn, tốt nhất trước)",
+      "kindSocial": "Trang mạng xã hội",
+      "kindSitemap": "Sitemap",
+      "kindJsonApi": "API JSON",
+      "kindFeed": "Feed {kind}",
+      "recommended": "Đề xuất",
+      "alreadyAdded": "Đã thêm",
+      "stats": "{count} mục • mới nhất {latest} • đề xuất lấy tin mỗi {minutes} phút",
+      "autoCollect": "Đã phát hiện {kind}: tin mới sẽ được thu thập tự động.",
+      "manualImport": "Nguồn nhập thủ công: nguồn được theo dõi nhưng không bao giờ tự động lấy tin.",
+      "latest": "Mới nhất: {title}"
+    },
+    "edit": {
+      "title": "Sửa nguồn tin: {name}",
+      "titleFallback": "Sửa nguồn tin",
+      "description": "Thay đổi được áp dụng từ lần lấy tin tiếp theo."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "Dự án & Kênh",
+      "newProject": "Dự án mới",
+      "loadError": "Không thể tải danh sách dự án"
+    },
+    "list": {
+      "title": "Dự án của toà soạn",
+      "description": "Chọn một dự án để xem kênh và thành viên.",
+      "currentContext": "Đang dùng",
+      "language": "ngôn ngữ: {language}",
+      "switchContext": "Chuyển dự án đang làm việc",
+      "editProject": "Sửa dự án",
+      "emptyTitle": "Chưa có dự án nào",
+      "emptyDescription": "Tạo dự án đầu tiên để quản lý kênh, nguồn tin và đội ngũ sản xuất.",
+      "createProject": "Tạo dự án"
+    },
+    "detail": {
+      "selectTitle": "Chọn một dự án",
+      "selectDescription": "Chọn dự án trong danh sách để quản lý kênh đầu ra và thành viên được phân công.",
+      "meta": "Slug: {slug} · Tạo lúc {date}",
+      "tabs": {
+        "channels": "Kênh",
+        "members": "Thành viên"
+      }
+    },
+    "channels": {
+      "intro": "Kênh đầu ra xác định nền tảng đích, tỉ lệ khung hình và thời lượng mặc định.",
+      "add": "Thêm kênh",
+      "loadError": "Không thể tải danh sách kênh",
+      "emptyTitle": "Chưa cấu hình kênh nào",
+      "emptyDescription": "Thêm kênh đầu ra YouTube, TikTok, Facebook, Instagram hoặc kênh khác cho dự án này.",
+      "table": {
+        "channel": "Kênh",
+        "aspect": "Tỉ lệ khung hình",
+        "duration": "Thời lượng"
+      },
+      "durationValue": "{seconds} giây"
+    },
+    "members": {
+      "intro": "Phân công vai trò riêng trong phạm vi dự án này.",
+      "assign": "Thêm thành viên",
+      "loadError": "Không thể tải danh sách thành viên",
+      "removeError": "Không thể gỡ thành viên",
+      "emptyTitle": "Dự án chưa có thành viên",
+      "emptyDescription": "Phân công người nghiên cứu, biên kịch, biên tập, kiểm duyệt hoặc xuất bản để cùng làm dự án này.",
+      "table": {
+        "member": "Thành viên",
+        "role": "Vai trò",
+        "assigned": "Ngày phân công",
+        "remove": "Gỡ"
+      },
+      "removeTitle": "Gỡ thành viên khỏi dự án"
+    },
+    "projectForm": {
+      "createTitle": "Tạo dự án mới",
+      "createDescription": "Mỗi dự án có kênh, quy trình và phân quyền nhóm riêng biệt.",
+      "editTitle": "Sửa {name}",
+      "slugDescription": "Slug: {slug}",
+      "createError": "Không thể tạo dự án",
+      "updateError": "Không thể cập nhật dự án",
+      "name": "Tên dự án",
+      "namePlaceholder": "Tin Showbiz",
+      "slug": "Slug",
+      "defaultLanguage": "Ngôn ngữ mặc định",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Tin tức giải trí, showbiz cập nhật hằng ngày",
+      "isActive": "Dự án đang hoạt động",
+      "submitCreate": "Tạo dự án"
+    },
+    "channelForm": {
+      "createTitle": "Tạo kênh đầu ra",
+      "editTitle": "Sửa {name}",
+      "error": "Không thể lưu kênh",
+      "name": "Tên kênh",
+      "namePlaceholder": "Tin Showbiz Shorts",
+      "aspectRatio": "Tỉ lệ khung hình",
+      "duration": "Thời lượng (giây)",
+      "isActive": "Kênh đang hoạt động",
+      "submitCreate": "Tạo kênh"
+    },
+    "memberForm": {
+      "title": "Thêm thành viên dự án",
+      "description": "Cấp vai trò trong phạm vi dự án cho người dùng.",
+      "error": "Không thể thêm thành viên",
+      "user": "Người dùng",
+      "userId": "UUID người dùng",
+      "role": "Vai trò trong dự án",
+      "assigning": "Đang phân công…",
+      "submit": "Phân công"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt & quản trị",
+    "restricted": {
+      "title": "Không có quyền truy cập Cài đặt",
+      "description": "Vai trò hiện tại của bạn không có quyền xem Người dùng, Vai trò RBAC hoặc Nhật ký hoạt động."
+    },
+    "tabs": {
+      "users": "Người dùng",
+      "roles": "Vai trò & RBAC",
+      "audit": "Nhật ký hoạt động"
+    },
+    "users": {
+      "title": "Tài khoản người dùng",
+      "description": "Danh bạ người dùng toàn hệ thống. Vai trò theo dự án được gán riêng trong từng dự án.",
+      "searchLabel": "Tìm người dùng",
+      "searchPlaceholder": "Tìm theo tên hoặc email…",
+      "statusFilterLabel": "Lọc người dùng theo trạng thái",
+      "allStatuses": "Mọi trạng thái",
+      "newUser": "Thêm người dùng",
+      "loadFailed": "Không tải được danh sách người dùng",
+      "emptyTitle": "Không có người dùng phù hợp",
+      "emptyDescription": "Thử xoá từ khoá tìm kiếm hoặc tạo tài khoản mới.",
+      "superuser": "Siêu quản trị",
+      "standard": "Thường",
+      "table": {
+        "user": "Người dùng",
+        "privilege": "Đặc quyền",
+        "lastLogin": "Đăng nhập gần nhất"
+      }
+    },
+    "roles": {
+      "loadFailed": "Không tải được danh sách vai trò",
+      "permissionCount": "{count} quyền",
+      "systemRole": "Vai trò hệ thống"
+    },
+    "audit": {
+      "title": "Nhật ký hoạt động",
+      "description": "Lịch sử không thể chỉnh sửa về đăng nhập, phân quyền RBAC và thao tác trong dự án.",
+      "actionFilterLabel": "Lọc theo hành động",
+      "actionFilterPlaceholder": "Lọc hành động (vd: user.login)",
+      "currentProjectOnly": "Chỉ dự án hiện tại",
+      "loadFailed": "Không tải được nhật ký hoạt động",
+      "emptyTitle": "Không có sự kiện nào",
+      "emptyDescription": "Không có bản ghi nào khớp với bộ lọc đã chọn.",
+      "table": {
+        "timestamp": "Thời điểm",
+        "action": "Hành động",
+        "resource": "Đối tượng",
+        "ipRequest": "IP / Mã yêu cầu",
+        "details": "Chi tiết"
+      }
+    },
+    "userForm": {
+      "editTitle": "Sửa {name}",
+      "createTitle": "Tạo tài khoản người dùng",
+      "saveFailed": "Không lưu được người dùng",
+      "fullName": "Họ và tên",
+      "fullNamePlaceholder": "Nguyễn Văn A",
+      "password": "Mật khẩu",
+      "newPassword": "Mật khẩu mới (không bắt buộc)",
+      "passwordPlaceholder": "Tối thiểu 8 ký tự",
+      "newPasswordPlaceholder": "Để trống nếu giữ nguyên",
+      "accountActive": "Tài khoản hoạt động",
+      "superuser": "Siêu quản trị toàn hệ thống (toàn quyền ADMIN)",
+      "createSubmit": "Tạo người dùng"
+    }
+  },
+  "phases": {
+    "shared": {
+      "roadmapBadge": "Lộ trình giai đoạn {phase}",
+      "manageProjects": "Quản lý dự án & kênh",
+      "limitedAccessTitle": "Quyền truy cập bị giới hạn",
+      "limitedAccessBody": "Vai trò hiện tại của bạn chưa có quyền {permissions}. Backend sẽ kiểm tra quyền cho các endpoint này khi được bật.",
+      "limitedAccessBodyProject": "Vai trò hiện tại của bạn trong {project} chưa có quyền {permissions}. Backend sẽ kiểm tra quyền cho các endpoint này khi được bật.",
+      "plannedCapabilities": "Tính năng dự kiến",
+      "plannedCapabilitiesDescription": "Theo các hạng mục của giai đoạn {phase} trong docs/ROADMAP.md",
+      "apiContract": "Hợp đồng API backend",
+      "apiContractDescription": "Các endpoint dự kiến trong /api/v1 (giai đoạn {phase})",
+      "activeProject": "Dự án đang chọn:",
+      "noneSelected": "Chưa chọn"
+    },
+    "research": {
+      "description": "Xác minh sự kiện đã gom cụm, theo dõi thông tin mâu thuẫn, viết ghi chú nghiên cứu có trích dẫn và đẩy nội dung sang kênh.",
+      "deliverables": {
+        "d1": "Ma trận bằng chứng liên kết bài viết và bài đăng MXH với trích dẫn gốc",
+        "d2": "Theo dõi mâu thuẫn thông tin, tách bạch ghi chú do AI hỗ trợ và ghi chú đã được người xác minh",
+        "d3": "Đẩy sự kiện đã xác minh thành nội dung thuộc từng kênh"
+      }
+    },
+    "scripts": {
+      "description": "Tạo bản nháp kịch bản AI theo từng cảnh, chỉnh sửa thủ công, so sánh phiên bản và gửi duyệt kịch bản.",
+      "deliverables": {
+        "d1": "Cấu trúc kịch bản chuẩn (hook, mở đầu, các cảnh, trích dẫn bằng chứng, CTA)",
+        "d2": "Lưu phiên bản kịch bản bất biến, có khôi phục và lịch sử so sánh",
+        "d3": "Gắn nội dung với ghi chú nghiên cứu đã xác minh"
+      }
+    },
+    "voices": {
+      "description": "Tổng hợp giọng đọc từ kịch bản đã duyệt bằng nhiều nhà cung cấp TTS và quản lý file giọng đọc trên S3/MinIO.",
+      "deliverables": {
+        "d1": "Chọn nhà cung cấp TTS (OpenAI TTS, ElevenLabs, Google Cloud TTS)",
+        "d2": "Tuỳ chỉnh tốc độ, cao độ và cách phát âm",
+        "d3": "Nghe thử và chọn giọng đọc dùng cho phần dựng video"
+      }
+    },
+    "videos": {
+      "description": "Dựng video nhiều track theo mẫu có thể tái sử dụng và theo dõi tiến trình render FFmpeg/Remotion.",
+      "deliverables": {
+        "d1": "Chọn mẫu với tỉ lệ khung hình 9:16, 16:9 và 1:1",
+        "d2": "Tải lên tư liệu qua URL ký sẵn và xem trước phụ đề đồng bộ",
+        "d3": "Theo dõi tiến trình render bản xem trước và bản cuối từ worker-media"
+      }
+    },
+    "reviews": {
+      "description": "Hàng đợi duyệt nhiều bước: nghiên cứu, kịch bản, giọng đọc, video và duyệt xuất bản cuối cùng.",
+      "deliverables": {
+        "d1": "Hàng đợi có bộ lọc theo RESEARCH_REVIEW, SCRIPT_REVIEW, VOICE_REVIEW, VIDEO_REVIEW và FINAL_APPROVAL",
+        "d2": "Bình luận theo luồng, gắn với từng cảnh hoặc mốc thời gian",
+        "d3": "Lưu vết quyết định bất biến (APPROVED, REVISION_REQUESTED, REJECTED)"
+      }
+    },
+    "publishing": {
+      "description": "Lên lịch đăng video đã duyệt lên các kênh được cấp quyền, theo dõi trạng thái và thử lại khi lỗi.",
+      "deliverables": {
+        "d1": "Đích xuất bản được cấp quyền (YouTube OAuth, Webhook, gói xuất file)",
+        "d2": "Hàng đợi đăng theo lịch, có khoá chống trùng và tự thử lại",
+        "d3": "URL bài đã đăng và tải gói xuất file sẵn sàng để đăng"
+      }
+    }
+  }
+}

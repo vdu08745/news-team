@@ -28,10 +28,12 @@ import {
 } from "@/features/projects/hooks";
 import { useBackendHealth } from "@/features/settings/hooks";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { PERMISSIONS } from "@/lib/rbac";
 
 export function DashboardOverview() {
+  const { t, tx } = useI18n();
   const { projects, activeProject, activeProjectId } = useActiveProject();
   const { user, permissions, can, canAny } = usePermissions();
   const healthQuery = useBackendHealth();
@@ -55,7 +57,7 @@ export function DashboardOverview() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Newsroom Dashboard
+            {t("dashboard.title")}
           </h1>
         </div>
 
@@ -63,7 +65,7 @@ export function DashboardOverview() {
           <Link href="/projects">
             <Button variant="outline" size="sm">
               <FolderKanban className="h-3.5 w-3.5" />
-              Projects &amp; Channels
+              {t("dashboard.actions.projectsChannels")}
             </Button>
           </Link>
           {canAny([
@@ -73,7 +75,7 @@ export function DashboardOverview() {
           ]) ? (
             <Link href="/settings">
               <Button size="sm">
-                Settings
+                {t("nav.items.settings.label")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
@@ -87,13 +89,15 @@ export function DashboardOverview() {
           <CardContent className="flex items-center justify-between py-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Accessible Projects
+                {t("dashboard.kpi.projects")}
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground">
                 {projects.length}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {activeProject ? `Active: ${activeProject.name}` : "None active"}
+                {activeProject
+                  ? t("dashboard.kpi.activeProject", { name: activeProject.name })
+                  : t("dashboard.kpi.noneActive")}
               </p>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-primary">
@@ -106,16 +110,16 @@ export function DashboardOverview() {
           <CardContent className="flex items-center justify-between py-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Project Channels
+                {t("dashboard.kpi.channels")}
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground">
                 {activeProjectId ? channels.length : "—"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Output streams configured
+                {t("dashboard.kpi.channelsHint")}
               </p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
               <Tv className="h-5 w-5" />
             </div>
           </CardContent>
@@ -125,16 +129,16 @@ export function DashboardOverview() {
           <CardContent className="flex items-center justify-between py-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Assigned Team
+                {t("dashboard.kpi.team")}
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground">
                 {activeProjectId ? members.length : "—"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Project-scoped role bindings
+                {t("dashboard.kpi.teamHint")}
               </p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
               <Users className="h-5 w-5" />
             </div>
           </CardContent>
@@ -144,7 +148,7 @@ export function DashboardOverview() {
           <CardContent className="flex items-center justify-between py-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Effective Permissions
+                {t("dashboard.kpi.permissions")}
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground">
                 {permissions.size}
@@ -155,7 +159,7 @@ export function DashboardOverview() {
                 ))}
               </div>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300">
               <ShieldCheck className="h-5 w-5" />
             </div>
           </CardContent>
@@ -168,19 +172,18 @@ export function DashboardOverview() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
-              Backend Readiness (/health/ready)
+              {t("dashboard.health.title")}
             </CardTitle>
             <CardDescription>
-              Live status of PostgreSQL (pgvector), Redis, and S3/MinIO storage.
+              {t("dashboard.health.description")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {healthQuery.isLoading ? (
-              <p className="text-xs text-muted-foreground">Checking services...</p>
+              <p className="text-xs text-muted-foreground">{t("dashboard.health.checking")}</p>
             ) : healthQuery.isError ? (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                Could not reach backend `/health/ready`. Verify the FastAPI
-                server is running on port 8000.
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+                {t("dashboard.health.unreachable")}
               </div>
             ) : (
               <div className="grid gap-2.5 sm:grid-cols-3">
@@ -193,13 +196,13 @@ export function DashboardOverview() {
                         className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-3 py-2.5"
                       >
                         <span className="text-xs font-semibold uppercase text-foreground/90">
-                          {service}
+                          {tx(`dashboard.health.services.${service}`, service)}
                         </span>
                         <Badge variant={ok ? "success" : "danger"}>
                           {ok ? (
                             <CheckCircle2 className="h-3 w-3" />
                           ) : null}
-                          {status}
+                          {tx(`dashboard.health.statuses.${status}`, status)}
                         </Badge>
                       </div>
                     );
@@ -213,17 +216,17 @@ export function DashboardOverview() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Active Project Channels</CardTitle>
+              <CardTitle>{t("dashboard.channels.title")}</CardTitle>
               <CardDescription>
                 {activeProject
                   ? `${activeProject.name} (${activeProject.slug})`
-                  : "Select or create a project to configure output channels."}
+                  : t("dashboard.channels.noProjectHint")}
               </CardDescription>
             </div>
             {can(PERMISSIONS.PROJECTS_READ) ? (
               <Link href="/projects">
                 <Button variant="outline" size="sm">
-                  Manage
+                  {t("common.actions.manage")}
                 </Button>
               </Link>
             ) : null}
@@ -231,12 +234,11 @@ export function DashboardOverview() {
           <CardContent>
             {!activeProject ? (
               <p className="text-xs text-muted-foreground">
-                No project selected. Visit Projects to create your first newsroom
-                brand.
+                {t("dashboard.channels.noProject")}
               </p>
             ) : channels.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                No channels added yet for {activeProject.name}.
+                {t("dashboard.channels.empty", { name: activeProject.name })}
               </p>
             ) : (
               <div className="space-y-2">
@@ -270,10 +272,10 @@ export function DashboardOverview() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-primary" />
-            Newsroom Modules &amp; Roadmap
+            {t("dashboard.modules.title")}
           </CardTitle>
           <CardDescription>
-            All 13 workspace routes scaffolded with RBAC-aware navigation.
+            {t("dashboard.modules.description", { count: NAV_ITEMS.length })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -288,14 +290,16 @@ export function DashboardOverview() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-foreground group-hover:text-primary">
-                      {item.label}
+                      {t(`nav.items.${item.id}.label` as MessageKey)}
                     </span>
                     <Badge variant={item.phase === 1 ? "success" : "neutral"}>
-                      {item.phase === 1 ? "Live" : `Phase ${item.phase}`}
+                      {item.phase === 1
+                        ? t("dashboard.modules.live")
+                        : t("dashboard.modules.phase", { phase: item.phase })}
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {item.description}
+                    {t(`nav.items.${item.id}.description` as MessageKey)}
                   </p>
                 </Link>
               ))}

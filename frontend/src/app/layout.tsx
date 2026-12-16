@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Be_Vietnam_Pro } from "next/font/google";
 import type { ReactNode } from "react";
 
@@ -21,15 +23,19 @@ export const metadata: Metadata = {
     "Centralized human-in-the-loop news-to-video production workspace.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" className={cn("font-sans", sans.variable)}>
+    <html lang={locale} className={cn("font-sans", sans.variable)} suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

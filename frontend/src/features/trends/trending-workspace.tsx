@@ -35,10 +35,21 @@ import {
   useReclusterEvents,
 } from "@/features/trends/hooks";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
+import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS } from "@/lib/rbac";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, formatNumber } from "@/lib/utils";
+
+const VERIFICATION_OPTIONS = ["UNVERIFIED", "CORROBORATED", "CONFIRMED", "DISPUTED"] as const;
+
+function humanize(value: string): string {
+  const text = value.replace(/[_-]+/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export function TrendingWorkspace() {
+  const { t, tx } = useI18n();
+  const categoryLabel = (category: string) =>
+    tx(`trending.categories.${category.toUpperCase()}`, humanize(category));
   const { activeProjectId } = useActiveProject();
   const { can } = usePermissions();
 
@@ -69,7 +80,12 @@ export function TrendingWorkspace() {
     setClusterMessage(null);
     const res = await recluster.mutateAsync();
     setClusterMessage(
-      `Clustered ${res.clustered_articles} articles & ${res.clustered_social_posts} social posts (${res.events_created} new events, ${res.events_updated} updated).`
+      t("trending.toast.clustered", {
+        articles: formatNumber(res.clustered_articles),
+        posts: formatNumber(res.clustered_social_posts),
+        created: formatNumber(res.events_created),
+        updated: formatNumber(res.events_updated),
+      })
     );
   };
 
@@ -78,7 +94,7 @@ export function TrendingWorkspace() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Trending Events
+            {t("trending.title")}
           </h1>
         </div>
 
@@ -91,20 +107,20 @@ export function TrendingWorkspace() {
             <RefreshCw
               className={`h-4 w-4 ${recluster.isPending ? "animate-spin" : ""}`}
             />
-            {recluster.isPending ? "Clustering..." : "Cluster & Score Now"}
+            {recluster.isPending ? t("trending.actions.clustering") : t("trending.actions.recluster")}
           </Button>
         ) : null}
       </div>
 
       {clusterMessage ? (
-        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
           <span>{clusterMessage}</span>
           <button
             type="button"
             onClick={() => setClusterMessage(null)}
-            className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+            className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer dark:text-emerald-300"
           >
-            Dismiss
+            {t("trending.actions.dismiss")}
           </button>
         </div>
       ) : null}
@@ -117,9 +133,9 @@ export function TrendingWorkspace() {
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <CardTitle>Clustered Events</CardTitle>
+                  <CardTitle>{t("trending.list.title")}</CardTitle>
                   <CardDescription>
-                    {eventsQuery.data?.total ?? 0} detected story clusters
+                    {t("trending.list.count", { count: formatNumber(eventsQuery.data?.total ?? 0) })}
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -131,7 +147,7 @@ export function TrendingWorkspace() {
                         setSearch(e.target.value);
                         setPage(1);
                       }}
-                      placeholder="Search events..."
+                      placeholder={t("trending.filters.searchPlaceholder")}
                       className="h-8 w-48 pl-8 text-xs"
                     />
                   </div>
@@ -141,13 +157,14 @@ export function TrendingWorkspace() {
                       setVerificationFilter(e.target.value);
                       setPage(1);
                     }}
-                    className="h-8 w-40 text-xs"
+                    className="h-8 w-52 text-xs"
                   >
-                    <option value="">All Verification</option>
-                    <option value="UNVERIFIED">UNVERIFIED</option>
-                    <option value="CORROBORATED">CORROBORATED</option>
-                    <option value="CONFIRMED">CONFIRMED</option>
-                    <option value="DISPUTED">DISPUTED</option>
+                    <option value="">{t("trending.filters.allVerification")}</option>
+                    {VERIFICATION_OPTIONS.map((status) => (
+                      <option key={status} value={status}>
+                        {t(`common.verification.${status}`)}
+                      </option>
+                    ))}
                   </NativeSelect>
                   <NativeSelect
                     value={sort}
@@ -156,10 +173,10 @@ export function TrendingWorkspace() {
                         e.target.value as "trend_score" | "latest_updated_at"
                       )
                     }
-                    className="h-8 w-36 text-xs"
+                    className="h-8 w-48 text-xs"
                   >
-                    <option value="trend_score">Top Trend Score</option>
-                    <option value="latest_updated_at">Most Recent</option>
+                    <option value="trend_score">{t("trending.filters.sortTrendScore")}</option>
+                    <option value="latest_updated_at">{t("trending.filters.sortRecent")}</option>
                   </NativeSelect>
                 </div>
               </div>
@@ -174,8 +191,8 @@ export function TrendingWorkspace() {
                 <div className="p-5">
                   <EmptyState
                     icon={<Flame className="h-5 w-5" />}
-                    title="No trending events yet"
-                    description="Ingest articles or social posts first, then run clustering to group related coverage into events."
+                    title={t("trending.empty.title")}
+                    description={t("trending.empty.description")}
                   />
                 </div>
               ) : (
@@ -190,7 +207,7 @@ export function TrendingWorkspace() {
                           onClick={() => setSelectedEventId(evt.id)}
                           className={`w-full px-5 py-4 text-left transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-sky-50/70"
+                              ? "bg-sky-50/70 dark:bg-sky-500/10"
                               : "hover:bg-muted/50"
                           }`}
                         >
@@ -201,11 +218,13 @@ export function TrendingWorkspace() {
                                   status={evt.verification_status}
                                 />
                                 {evt.category ? (
-                                  <Badge variant="purple">{evt.category}</Badge>
+                                  <Badge variant="purple">{categoryLabel(evt.category)}</Badge>
                                 ) : null}
                                 <span className="text-xs text-muted-foreground">
-                                  {evt.article_count} articles •{" "}
-                                  {evt.social_post_count} social
+                                  {t("trending.list.counts", {
+                                    articles: formatNumber(evt.article_count),
+                                    posts: formatNumber(evt.social_post_count),
+                                  })}
                                 </span>
                               </div>
                               <h3 className="text-sm font-semibold text-foreground">
@@ -219,7 +238,7 @@ export function TrendingWorkspace() {
                             </div>
 
                             <div className="shrink-0 text-right">
-                              <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30">
                                 <Flame className="h-3.5 w-3.5" />
                                 {Number(evt.trend_score).toFixed(1)}
                               </div>
@@ -251,16 +270,16 @@ export function TrendingWorkspace() {
               <CardHeader className="flex flex-row items-start justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">
-                    Cluster Sources &amp; Score History
+                    {t("trending.detail.title")}
                   </CardTitle>
                   <CardDescription>
-                    Linked coverage &amp; trend score snapshots
+                    {t("trending.detail.description")}
                   </CardDescription>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedEventId(null)}
-                  aria-label="Close drawer"
+                  aria-label={t("trending.actions.closeDrawer")}
                   className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -280,12 +299,13 @@ export function TrendingWorkspace() {
                         />
                         {detailQuery.data.category ? (
                           <Badge variant="purple">
-                            {detailQuery.data.category}
+                            {categoryLabel(detailQuery.data.category)}
                           </Badge>
                         ) : null}
                         <Badge variant="warning">
-                          Score:{" "}
-                          {Number(detailQuery.data.trend_score).toFixed(2)}
+                          {t("trending.detail.score", {
+                            score: Number(detailQuery.data.trend_score).toFixed(2),
+                          })}
                         </Badge>
                       </div>
                       <h4 className="font-semibold text-foreground">
@@ -314,7 +334,7 @@ export function TrendingWorkspace() {
                     {detailQuery.data.trend_history.length > 0 ? (
                       <div>
                         <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Trend Score Evolution
+                          {t("trending.detail.scoreEvolution")}
                         </div>
                         <div className="flex h-16 items-end gap-1 rounded-lg border border-border bg-muted/40 p-2">
                           {(() => {
@@ -327,7 +347,11 @@ export function TrendingWorkspace() {
                             return history.map((pt, idx) => (
                               <div
                                 key={`${pt.ts}-${idx}`}
-                                title={`${formatDateTime(pt.ts)} • Score ${pt.score.toFixed(1)} (${pt.count} items)`}
+                                title={t("trending.detail.historyPoint", {
+                                  time: formatDateTime(pt.ts),
+                                  score: pt.score.toFixed(1),
+                                  count: formatNumber(pt.count),
+                                })}
                                 className="flex-1 rounded-t bg-amber-400"
                                 style={{
                                   height: `${Math.max(
@@ -344,7 +368,7 @@ export function TrendingWorkspace() {
 
                     <div>
                       <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Clustered Articles ({detailQuery.data.articles.length})
+                        {t("trending.detail.articles", { count: detailQuery.data.articles.length })}
                       </div>
                       <div className="max-h-60 space-y-2 overflow-y-auto">
                         {detailQuery.data.articles.map((art) => (
@@ -354,10 +378,10 @@ export function TrendingWorkspace() {
                           >
                             <div className="flex items-center justify-between gap-2">
                               <Badge variant="info">
-                                {art.source_name ?? "Source"}
+                                {art.source_name ?? t("trending.detail.source")}
                               </Badge>
                               <span className="font-mono text-[11px] text-muted-foreground">
-                                sim {Number(art.similarity_score).toFixed(2)}
+                                {t("trending.detail.similarity", { score: Number(art.similarity_score).toFixed(2) })}
                               </span>
                             </div>
                             <div className="mt-1 font-medium text-foreground">
@@ -367,9 +391,9 @@ export function TrendingWorkspace() {
                               href={art.canonical_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="mt-1 inline-flex items-center gap-1 text-sky-600 hover:underline"
+                              className="mt-1 inline-flex items-center gap-1 text-sky-600 hover:underline dark:text-sky-400"
                             >
-                              Open source{" "}
+                              {t("trending.actions.openSource")}{" "}
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           </div>
@@ -380,7 +404,7 @@ export function TrendingWorkspace() {
                     {detailQuery.data.social_posts.length > 0 ? (
                       <div>
                         <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Social Posts ({detailQuery.data.social_posts.length})
+                          {t("trending.detail.socialPosts", { count: detailQuery.data.social_posts.length })}
                         </div>
                         <div className="max-h-48 space-y-2 overflow-y-auto">
                           {detailQuery.data.social_posts.map((post) => (

@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import { ErrorBanner } from "@/components/shared/error-banner";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ import {
   useDiscoverSource,
   useUpdateSource,
 } from "@/features/sources/hooks";
+import { INTL_LOCALE, useI18n, type MessageKey, type TFunction } from "@/lib/i18n";
 import { cn, formatDateTime } from "@/lib/utils";
 import type {
   CollectionMethod,
@@ -62,21 +64,29 @@ export const COLLECTION_METHODS: CollectionMethod[] = [
   "MANUAL_IMPORT",
 ];
 
-export const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
-  NEWS_WEBSITE: "News site",
-  TIKTOK_ACCOUNT: "TikTok account",
-  FACEBOOK_PAGE: "Facebook page",
-  PUBLIC_FIGURE: "Public figure / celebrity",
-  KOL_KOC_ACCOUNT: "KOL / KOC / creator",
+/** Message keys for source type labels; translate at render time with `t`. */
+export const SOURCE_TYPE_LABEL_KEYS: Record<SourceType, MessageKey> = {
+  NEWS_WEBSITE: "sources.sourceTypes.NEWS_WEBSITE",
+  TIKTOK_ACCOUNT: "sources.sourceTypes.TIKTOK_ACCOUNT",
+  FACEBOOK_PAGE: "sources.sourceTypes.FACEBOOK_PAGE",
+  PUBLIC_FIGURE: "sources.sourceTypes.PUBLIC_FIGURE",
+  KOL_KOC_ACCOUNT: "sources.sourceTypes.KOL_KOC_ACCOUNT",
 };
 
-const METHOD_HINTS: Record<CollectionMethod, string> = {
-  RSS: "Polls an RSS/Atom feed.",
-  SITEMAP:
-    "Polls an XML sitemap; titles and summaries are read from each new article page.",
-  OFFICIAL_API: "Polls a permitted JSON API.",
-  AUTHORIZED_INTEGRATION: "Uses credentials you are authorized to use.",
-  MANUAL_IMPORT: "Never polled; posts are imported manually.",
+const METHOD_LABEL_KEYS: Record<CollectionMethod, MessageKey> = {
+  RSS: "sources.methods.RSS",
+  SITEMAP: "sources.methods.SITEMAP",
+  OFFICIAL_API: "sources.methods.OFFICIAL_API",
+  AUTHORIZED_INTEGRATION: "sources.methods.AUTHORIZED_INTEGRATION",
+  MANUAL_IMPORT: "sources.methods.MANUAL_IMPORT",
+};
+
+const METHOD_HINT_KEYS: Record<CollectionMethod, MessageKey> = {
+  RSS: "sources.methodHints.RSS",
+  SITEMAP: "sources.methodHints.SITEMAP",
+  OFFICIAL_API: "sources.methodHints.OFFICIAL_API",
+  AUTHORIZED_INTEGRATION: "sources.methodHints.AUTHORIZED_INTEGRATION",
+  MANUAL_IMPORT: "sources.methodHints.MANUAL_IMPORT",
 };
 
 // ------------------------------------------------------------------ form model
@@ -144,10 +154,11 @@ function SourceFields({
   showAdvanced: boolean;
   lockUrl?: boolean;
 }) {
+  const { t, tx } = useI18n();
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="source-name">Source name</Label>
+        <Label htmlFor="source-name">{t("sources.form.name")}</Label>
         <Input
           id="source-name"
           required
@@ -160,7 +171,7 @@ function SourceFields({
       </div>
 
       <div>
-        <Label htmlFor="source-url">Feed / sitemap / profile URL</Label>
+        <Label htmlFor="source-url">{t("sources.form.url")}</Label>
         <Input
           id="source-url"
           type="url"
@@ -174,22 +185,22 @@ function SourceFields({
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <Label htmlFor="source-type">Source type</Label>
+          <Label htmlFor="source-type">{t("sources.form.sourceType")}</Label>
           <NativeSelect
             id="source-type"
             value={values.sourceType}
             onChange={(e) => onChange({ sourceType: e.target.value as SourceType })}
             className="mt-1"
           >
-            {SOURCE_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {SOURCE_TYPE_LABELS[t]}
+            {SOURCE_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(SOURCE_TYPE_LABEL_KEYS[type])}
               </option>
             ))}
           </NativeSelect>
         </div>
         <div>
-          <Label htmlFor="source-interval">Check every (min)</Label>
+          <Label htmlFor="source-interval">{t("sources.form.interval")}</Label>
           <Input
             id="source-interval"
             type="number"
@@ -202,7 +213,7 @@ function SourceFields({
           />
         </div>
         <div>
-          <Label htmlFor="source-reliability">Reliability (0–1)</Label>
+          <Label htmlFor="source-reliability">{t("sources.form.reliability")}</Label>
           <Input
             id="source-reliability"
             type="number"
@@ -219,7 +230,7 @@ function SourceFields({
       {showAdvanced ? (
         <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/40 p-3">
           <div>
-            <Label htmlFor="source-platform">Platform</Label>
+            <Label htmlFor="source-platform">{t("sources.form.platform")}</Label>
             <NativeSelect
               id="source-platform"
               value={values.platform}
@@ -228,13 +239,13 @@ function SourceFields({
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>
-                  {p}
+                  {tx(`common.platforms.${p}`, p)}
                 </option>
               ))}
             </NativeSelect>
           </div>
           <div>
-            <Label htmlFor="source-method">Collection method</Label>
+            <Label htmlFor="source-method">{t("sources.form.collectionMethod")}</Label>
             <NativeSelect
               id="source-method"
               value={values.collectionMethod}
@@ -245,13 +256,13 @@ function SourceFields({
             >
               {COLLECTION_METHODS.map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {t(METHOD_LABEL_KEYS[m])}
                 </option>
               ))}
             </NativeSelect>
           </div>
           <p className="col-span-2 text-[11px] text-muted-foreground">
-            {METHOD_HINTS[values.collectionMethod]}
+            {t(METHOD_HINT_KEYS[values.collectionMethod])}
           </p>
         </div>
       ) : null}
@@ -272,6 +283,7 @@ export function AddSourceModal({
   onClose: () => void;
   projectId: string | null;
 }) {
+  const t = useTranslations();
   const discover = useDiscoverSource();
   const createSource = useCreateSource();
 
@@ -347,11 +359,13 @@ export function AddSourceModal({
       open={open}
       onClose={close}
       size="lg"
-      title={step === "discover" ? "Add source" : "Confirm source settings"}
+      title={
+        step === "discover" ? t("sources.add.titleDiscover") : t("sources.add.titleConfigure")
+      }
       description={
         step === "discover"
-          ? "Paste a homepage, category page, feed, sitemap, or Facebook/TikTok profile URL."
-          : "Review the detected settings before saving."
+          ? t("sources.add.descriptionDiscover")
+          : t("sources.add.descriptionConfigure")
       }
     >
       {step === "discover" ? (
@@ -362,7 +376,7 @@ export function AddSourceModal({
               required
               value={inputUrl}
               onChange={(e) => setInputUrl(e.target.value)}
-              placeholder="e.g. https://kenh14.vn or https://znews.vn/giai-tri.html"
+              placeholder={t("sources.add.urlPlaceholder")}
               className="flex-1"
             />
             <Button type="submit" disabled={discover.isPending}>
@@ -371,7 +385,7 @@ export function AddSourceModal({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {discover.isPending ? "Detecting…" : "Detect"}
+              {discover.isPending ? t("sources.add.detecting") : t("sources.add.detect")}
             </Button>
           </form>
 
@@ -379,8 +393,7 @@ export function AddSourceModal({
 
           {discover.isPending ? (
             <p className="text-xs text-muted-foreground">
-              Looking for RSS feeds, sitemaps, and social profiles. This can take up to
-              30 seconds for sites without RSS or slow sites.
+              {t("sources.add.detectingHint")}
             </p>
           ) : null}
 
@@ -394,10 +407,10 @@ export function AddSourceModal({
               onClick={enterManually}
               className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
             >
-              Skip detection and enter details manually
+              {t("sources.add.skipDetection")}
             </button>
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
           </div>
         </div>
@@ -420,7 +433,7 @@ export function AddSourceModal({
               onClick={() => setShowAdvanced((v) => !v)}
               className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
             >
-              {showAdvanced ? "Hide advanced settings" : "Show advanced settings"}
+              {showAdvanced ? t("sources.form.hideAdvanced") : t("sources.form.showAdvanced")}
             </button>
           ) : null}
 
@@ -432,21 +445,21 @@ export function AddSourceModal({
                 onChange={(e) => setScopeToProject(e.target.checked)}
                 className="rounded border-border"
               />
-              Only for the current project (unchecked = shared across the organization)
+              {t("sources.form.scopeToProject")}
             </label>
           ) : null}
 
           <div className="flex justify-between gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => setStep("discover")}>
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {t("common.actions.back")}
             </Button>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={close}>
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button type="submit" disabled={createSource.isPending}>
-                {createSource.isPending ? "Saving…" : "Add source"}
+                {createSource.isPending ? t("common.actions.saving") : t("sources.add.submit")}
               </Button>
             </div>
           </div>
@@ -466,16 +479,16 @@ function kindIcon(kind: DiscoveredSourceCandidate["kind"]): ReactNode {
   return <Rss className="h-4 w-4" />;
 }
 
-function kindLabel(kind: DiscoveredSourceCandidate["kind"]): string {
+function kindLabel(kind: DiscoveredSourceCandidate["kind"], t: TFunction): string {
   switch (kind) {
     case "SOCIAL":
-      return "Social profile";
+      return t("sources.discovery.kindSocial");
     case "SITEMAP":
-      return "Sitemap";
+      return t("sources.discovery.kindSitemap");
     case "JSON_API":
-      return "JSON API";
+      return t("sources.discovery.kindJsonApi");
     default:
-      return `${kind} feed`;
+      return t("sources.discovery.kindFeed", { kind });
   }
 }
 
@@ -486,13 +499,15 @@ function DiscoveryResults({
   result: SourceDiscoverResponse;
   onChoose: (candidate: DiscoveredSourceCandidate) => void;
 }) {
+  const { t, locale } = useI18n();
   return (
     <div className="space-y-3">
       {result.site_name ? (
         <div className="text-xs text-muted-foreground">
-          Results for <span className="font-medium text-foreground">{result.site_name}</span>
+          {t("sources.discovery.resultsFor")}{" "}
+          <span className="font-medium text-foreground">{result.site_name}</span>
           {result.candidates.length > 1
-            ? ` (${result.candidates.length} options, best first)`
+            ? t("sources.discovery.optionsCount", { count: result.candidates.length })
             : ""}
         </div>
       ) : null}
@@ -500,7 +515,7 @@ function DiscoveryResults({
       {result.notes.map((note) => (
         <div
           key={note}
-          className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900"
+          className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
         >
           {note}
         </div>
@@ -513,8 +528,8 @@ function DiscoveryResults({
             type="button"
             onClick={() => onChoose(c)}
             className={cn(
-              "group w-full cursor-pointer rounded-lg border p-3 text-left transition hover:border-sky-400 hover:bg-sky-50/40",
-              idx === 0 ? "border-sky-300" : "border-border"
+              "group w-full cursor-pointer rounded-lg border p-3 text-left transition hover:border-sky-400 hover:bg-sky-50/40 dark:hover:border-sky-500/60 dark:hover:bg-sky-500/10",
+              idx === 0 ? "border-sky-300 dark:border-sky-500/40" : "border-border"
             )}
           >
             <div className="flex items-start justify-between gap-3">
@@ -523,20 +538,23 @@ function DiscoveryResults({
                   <span className="text-muted-foreground">{kindIcon(c.kind)}</span>
                   <span className="font-medium text-foreground">{c.suggested_name}</span>
                   <Badge variant={c.kind === "SOCIAL" ? "warning" : "info"}>
-                    {kindLabel(c.kind)}
+                    {kindLabel(c.kind, t)}
                   </Badge>
                   {idx === 0 && c.auto_collect ? (
-                    <Badge variant="success">Recommended</Badge>
+                    <Badge variant="success">{t("sources.discovery.recommended")}</Badge>
                   ) : null}
-                  {c.already_added ? <Badge variant="neutral">Already added</Badge> : null}
+                  {c.already_added ? <Badge variant="neutral">{t("sources.discovery.alreadyAdded")}</Badge> : null}
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
                   {c.url}
                 </div>
                 {c.auto_collect ? (
                   <div className="mt-1 text-[11px] text-muted-foreground">
-                    {c.item_count} items • latest {formatDateTime(c.latest_published_at)} •
-                    suggested check every {Math.round(c.polling_interval_sec / 60)} min
+                    {t("sources.discovery.stats", {
+                      count: c.item_count,
+                      latest: formatDateTime(c.latest_published_at),
+                      minutes: Math.round(c.polling_interval_sec / 60),
+                    })}
                   </div>
                 ) : null}
               </div>
@@ -549,7 +567,7 @@ function DiscoveryResults({
                   <li key={p.url} className="flex gap-2 text-[11px] text-muted-foreground">
                     <span className="shrink-0 tabular-nums text-muted-foreground">
                       {p.published_at
-                        ? new Date(p.published_at).toLocaleTimeString(undefined, {
+                        ? new Date(p.published_at).toLocaleTimeString(INTL_LOCALE[locale], {
                             hour: "2-digit",
                             minute: "2-digit",
                           })
@@ -564,7 +582,7 @@ function DiscoveryResults({
             {c.warnings.map((w) => (
               <div
                 key={w}
-                className="mt-2 flex gap-1.5 rounded bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800"
+                className="mt-2 flex gap-1.5 rounded bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"
               >
                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                 <span>{w}</span>
@@ -578,13 +596,14 @@ function DiscoveryResults({
 }
 
 function CandidateSummary({ candidate }: { candidate: DiscoveredSourceCandidate }) {
+  const t = useTranslations();
   return (
     <div
       className={cn(
         "rounded-lg border px-3 py-2 text-xs",
         candidate.auto_collect
-          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-          : "border-amber-200 bg-amber-50 text-amber-900"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
       )}
     >
       <div className="flex items-center gap-1.5 font-medium">
@@ -594,8 +613,8 @@ function CandidateSummary({ candidate }: { candidate: DiscoveredSourceCandidate 
           <AlertTriangle className="h-3.5 w-3.5" />
         )}
         {candidate.auto_collect
-          ? `${kindLabel(candidate.kind)} detected: new items will be collected automatically.`
-          : "Manual-import source: it will be tracked but never polled automatically."}
+          ? t("sources.discovery.autoCollect", { kind: kindLabel(candidate.kind, t) })
+          : t("sources.discovery.manualImport")}
       </div>
       {candidate.preview[0] ? (
         <a
@@ -604,7 +623,7 @@ function CandidateSummary({ candidate }: { candidate: DiscoveredSourceCandidate 
           rel="noreferrer"
           className="mt-1 inline-flex items-center gap-1 text-[11px] underline-offset-2 hover:underline"
         >
-          Latest: {candidate.preview[0].title}
+          {t("sources.discovery.latest", { title: candidate.preview[0].title })}
           <ExternalLink className="h-3 w-3" />
         </a>
       ) : null}
@@ -621,12 +640,17 @@ export function EditSourceModal({
   source: NewsSourceRead | null;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   return (
     <Modal
       open={Boolean(source)}
       onClose={onClose}
-      title={source ? `Edit source: ${source.name}` : "Edit source"}
-      description="Changes apply from the next poll."
+      title={
+        source
+          ? t("sources.edit.title", { name: source.name })
+          : t("sources.edit.titleFallback")
+      }
+      description={t("sources.edit.description")}
     >
       {source ? <EditSourceForm key={source.id} source={source} onClose={onClose} /> : null}
     </Modal>
@@ -640,6 +664,7 @@ function EditSourceForm({
   source: NewsSourceRead;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   const updateSource = useUpdateSource();
   const [values, setValues] = useState<SourceFormValues>(() => formFromSource(source));
   const initial = formFromSource(source);
@@ -684,10 +709,10 @@ function EditSourceForm({
       />
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onClose}>
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button type="submit" disabled={updateSource.isPending}>
-          {updateSource.isPending ? "Saving…" : "Save changes"}
+          {updateSource.isPending ? t("common.actions.saving") : t("common.actions.saveChanges")}
         </Button>
       </div>
     </form>

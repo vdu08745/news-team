@@ -1,0 +1,714 @@
+{
+  "common": {
+    "appName": "AI Newsroom",
+    "actions": {
+      "save": "Save",
+      "saveChanges": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "create": "Create",
+      "creating": "Creating…",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "confirm": "Confirm",
+      "back": "Back",
+      "next": "Next",
+      "previous": "Previous",
+      "retry": "Retry",
+      "refresh": "Refresh",
+      "search": "Search",
+      "open": "Open",
+      "use": "Use",
+      "manage": "Manage",
+      "add": "Add",
+      "remove": "Remove",
+      "loading": "Loading…"
+    },
+    "labels": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Status",
+      "actions": "Actions",
+      "platform": "Platform",
+      "source": "Source",
+      "published": "Published",
+      "created": "Created",
+      "updated": "Updated",
+      "none": "None",
+      "never": "Never",
+      "all": "All",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "active": "Active",
+      "inactive": "Inactive",
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Unknown"
+    },
+    "pagination": {
+      "range": "{start}–{end} of {total}",
+      "page": "Page {page} of {totalPages}"
+    },
+    "errors": {
+      "generic": "Something went wrong",
+      "requestId": "Request ID: {id}",
+      "actionFailed": "Action could not be completed"
+    },
+    "accessStatus": {
+      "ACTIVE": "Active",
+      "RATE_LIMITED": "Rate limited",
+      "AUTH_REQUIRED": "Auth required",
+      "DISABLED": "Disabled",
+      "ERROR": "Error",
+      "UNSUPPORTED": "Unsupported"
+    },
+    "verification": {
+      "UNVERIFIED": "Unverified",
+      "CORROBORATED": "Corroborated",
+      "CONFIRMED": "Confirmed",
+      "DISPUTED": "Disputed"
+    },
+    "roles": {
+      "ADMIN": "Admin",
+      "MANAGER": "Manager",
+      "RESEARCHER": "Researcher",
+      "WRITER": "Writer",
+      "EDITOR": "Editor",
+      "REVIEWER": "Reviewer",
+      "PUBLISHER": "Publisher"
+    },
+    "platforms": {
+      "YOUTUBE": "YouTube",
+      "TIKTOK": "TikTok",
+      "FACEBOOK": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "RSS": "RSS",
+      "WEB": "Web",
+      "X": "X",
+      "GENERIC": "Generic"
+    },
+    "preferences": {
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "language": "Language",
+      "toggleTheme": "Change theme",
+      "toggleLanguage": "Change language"
+    }
+  },
+  "nav": {
+    "sections": {
+      "Overview": "Overview",
+      "Intelligence": "Intelligence",
+      "Production": "Production",
+      "Operations": "Operations"
+    },
+    "items": {
+      "dashboard": {
+        "label": "Dashboard",
+        "description": "Newsroom pipeline health, active projects, and readiness."
+      },
+      "news": {
+        "label": "News Feed",
+        "description": "Normalized RSS and permitted website articles."
+      },
+      "trending": {
+        "label": "Trending",
+        "description": "Clustered semantic events and trend velocity scores."
+      },
+      "competitors": {
+        "label": "Competitor Intel",
+        "description": "Monitored KOL/KOC and competitor social activity."
+      },
+      "research": {
+        "label": "Research",
+        "description": "Evidence verification, claim conflicts, and research notes."
+      },
+      "scripts": {
+        "label": "Script Studio",
+        "description": "Structured scene-by-scene AI scripting and revisions."
+      },
+      "voices": {
+        "label": "Voice Studio",
+        "description": "Multi-provider TTS synthesis and voice asset selection."
+      },
+      "videos": {
+        "label": "Video Studio",
+        "description": "Template-driven FFmpeg/Remotion composition and renders."
+      },
+      "reviews": {
+        "label": "Review Center",
+        "description": "Human-in-the-loop review gates and timestamped feedback."
+      },
+      "publishing": {
+        "label": "Publishing",
+        "description": "Channel delivery schedules, targets, and retry queues."
+      },
+      "projects": {
+        "label": "Projects",
+        "description": "Manage newsroom projects, output channels, and members."
+      },
+      "sources": {
+        "label": "Sources",
+        "description": "RSS feeds, sitemaps, and polling health monitor."
+      },
+      "settings": {
+        "label": "Settings",
+        "description": "Users, RBAC role matrix, system health, and audit logs."
+      }
+    },
+    "shell": {
+      "loadingWorkspace": "Loading newsroom workspace…",
+      "noProjectSelected": "No project selected",
+      "projects": "Projects",
+      "noProjects": "No projects yet",
+      "manageProjects": "Manage projects",
+      "settings": "Settings",
+      "signOut": "Sign out",
+      "soon": "Soon",
+      "apiReady": "API ready",
+      "apiOffline": "API offline",
+      "apiDegraded": "Degraded",
+      "checkingBackend": "Checking backend readiness…"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "description": "Sign in with your newsroom account",
+      "failed": "Authentication failed",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "footer": "Access is managed by your newsroom administrator."
+    }
+  },
+  "dashboard": {
+    "title": "Newsroom Dashboard",
+    "actions": {
+      "projectsChannels": "Projects & Channels"
+    },
+    "kpi": {
+      "projects": "Accessible projects",
+      "activeProject": "Active: {name}",
+      "noneActive": "None active",
+      "channels": "Project channels",
+      "channelsHint": "Output streams configured",
+      "team": "Assigned team",
+      "teamHint": "Project-scoped role bindings",
+      "permissions": "Effective permissions"
+    },
+    "health": {
+      "title": "Backend readiness (/health/ready)",
+      "description": "Live status of PostgreSQL (pgvector), Redis, and S3/MinIO storage.",
+      "checking": "Checking services…",
+      "unreachable": "Could not reach backend /health/ready. Verify the FastAPI server is running on port 8000.",
+      "services": {
+        "database": "Database",
+        "redis": "Redis",
+        "storage": "Storage"
+      },
+      "statuses": {
+        "ok": "ok",
+        "error": "error"
+      }
+    },
+    "channels": {
+      "title": "Active project channels",
+      "noProjectHint": "Select or create a project to configure output channels.",
+      "noProject": "No project selected. Visit Projects to create your first newsroom brand.",
+      "empty": "No channels added yet for {name}."
+    },
+    "modules": {
+      "title": "Newsroom modules & roadmap",
+      "description": "All {count} workspace routes scaffolded with RBAC-aware navigation.",
+      "live": "Live",
+      "phase": "Phase {phase}"
+    }
+  },
+  "news": {
+    "list": {
+      "title": "Ingested articles",
+      "count": "{count} normalized articles indexed"
+    },
+    "filters": {
+      "searchPlaceholder": "Search title, excerpt, author...",
+      "allSources": "All sources"
+    },
+    "empty": {
+      "title": "No articles ingested yet",
+      "description": "Configure and poll an RSS or Website API source in Sources to populate the news feed."
+    },
+    "item": {
+      "embedded": "Embedded",
+      "pendingVector": "Pending vector",
+      "byAuthor": "by {author}",
+      "source": "Source"
+    },
+    "detail": {
+      "fallbackTitle": "Article details",
+      "excerpt": "Permitted excerpt",
+      "aiSummary": "AI neutral summary",
+      "hash": "hash: {hash}…",
+      "openCanonical": "Open canonical URL"
+    }
+  },
+  "trending": {
+    "title": "Trending events",
+    "actions": {
+      "recluster": "Cluster & score now",
+      "clustering": "Clustering...",
+      "dismiss": "Dismiss",
+      "closeDrawer": "Close drawer",
+      "openSource": "Open source"
+    },
+    "toast": {
+      "clustered": "Clustered {articles} articles & {posts} social posts ({created} new events, {updated} updated)."
+    },
+    "list": {
+      "title": "Clustered events",
+      "count": "{count} detected story clusters",
+      "counts": "{articles} articles • {posts} social"
+    },
+    "filters": {
+      "searchPlaceholder": "Search events...",
+      "allVerification": "All verification",
+      "sortTrendScore": "Top trend score",
+      "sortRecent": "Most recent"
+    },
+    "empty": {
+      "title": "No trending events yet",
+      "description": "Ingest articles or social posts first, then run clustering to group related coverage into events."
+    },
+    "detail": {
+      "title": "Cluster sources & score history",
+      "description": "Linked coverage & trend score snapshots",
+      "score": "Score: {score}",
+      "scoreEvolution": "Trend score evolution",
+      "historyPoint": "{time} • Score {score} ({count} items)",
+      "articles": "Clustered articles ({count})",
+      "socialPosts": "Social posts ({count})",
+      "source": "Source",
+      "similarity": "sim {score}"
+    },
+    "categories": {
+      "GENERAL": "General",
+      "ENTERTAINMENT": "Entertainment",
+      "CELEBRITY": "Celebrity",
+      "MUSIC": "Music",
+      "FILM": "Film",
+      "TV": "TV",
+      "SPORTS": "Sports",
+      "LIFESTYLE": "Lifestyle",
+      "TECHNOLOGY": "Technology",
+      "FINANCE": "Finance",
+      "POLICY": "Policy",
+      "BUSINESS": "Business",
+      "WORLD": "World"
+    }
+  },
+  "competitors": {
+    "title": "Competitor intelligence",
+    "actions": {
+      "importSocialPost": "Import social post",
+      "importPost": "Import post",
+      "importing": "Importing..."
+    },
+    "list": {
+      "title": "Monitored social posts",
+      "count": "{count} posts tracked"
+    },
+    "filters": {
+      "searchPlaceholder": "Search handle or text...",
+      "allPlatforms": "All platforms"
+    },
+    "empty": {
+      "title": "No social posts tracked yet",
+      "description": "Import posts from an authorized KOL/competitor source or configure an official API integration."
+    },
+    "table": {
+      "authorPlatform": "Author / Platform",
+      "excerpt": "Excerpt",
+      "engagement": "Engagement",
+      "published": "Published",
+      "link": "Link"
+    },
+    "engagement": {
+      "views": "{count} views",
+      "likes": "{count} likes",
+      "comments": "{count} comments",
+      "shares": "{count} shares"
+    },
+    "form": {
+      "title": "Import competitor / KOL social post",
+      "description": "Manually import a public social post into a configured source, in a compliant way.",
+      "source": "Source",
+      "noSources": "No sources available (create one first)",
+      "externalPostId": "External post ID",
+      "authorHandle": "Author handle",
+      "postUrl": "Post URL",
+      "excerpt": "Excerpt / Caption",
+      "excerptPlaceholder": "Brief post caption or transcript excerpt...",
+      "views": "Views",
+      "likes": "Likes"
+    }
+  },
+  "sources": {
+    "page": {
+      "title": "Sources & ingestion",
+      "addSource": "Add source"
+    },
+    "list": {
+      "title": "Configured sources",
+      "descriptionProject": "Showing org-wide shared sources and active project sources.",
+      "descriptionAll": "Showing all accessible sources across the organization."
+    },
+    "filters": {
+      "searchPlaceholder": "Search name or URL...",
+      "allPlatforms": "All platforms",
+      "allStatuses": "All statuses"
+    },
+    "empty": {
+      "title": "No sources configured yet",
+      "description": "Paste any news site, category page, feed, or social profile URL. Feeds and sitemaps are detected automatically.",
+      "addFirst": "Add first source"
+    },
+    "table": {
+      "source": "Source",
+      "platformMethod": "Platform / method",
+      "status": "Status",
+      "reliability": "Reliability",
+      "lastPolled": "Last polled",
+      "actions": "Actions",
+      "every": "every {minutes}m",
+      "paused": "Paused",
+      "failures": "{count} fail(s)"
+    },
+    "actions": {
+      "poll": "Poll",
+      "menu": "Source actions",
+      "runHistory": "Run history",
+      "pause": "Pause polling",
+      "resume": "Resume polling"
+    },
+    "toast": {
+      "deleted": "Deleted “{name}”",
+      "polling": "Polling {name}…",
+      "pollSuccess": "{name}: {count} new item(s)",
+      "pollDetail": "Status {status} · fetched {fetched} · duplicates {duplicates}",
+      "pollQueued": "{name}: queued background poll",
+      "pollFailed": "Polling {name} failed"
+    },
+    "delete": {
+      "title": "Delete “{name}”?",
+      "description": "The source stops being polled. Articles already collected from it are kept.",
+      "confirm": "Delete source"
+    },
+    "runs": {
+      "title": "Run history: {name}",
+      "titleFallback": "Run history",
+      "description": "Recent polling executions, deduplication counts, and error logs.",
+      "emptyTitle": "No runs recorded yet",
+      "emptyDescription": "Trigger a manual poll or wait for Celery Beat to schedule the first run.",
+      "fetched": "Fetched: {count}",
+      "created": "Created: {count}",
+      "deduped": "Deduped: {count}"
+    },
+    "runStatus": {
+      "RUNNING": "Running",
+      "SUCCESS": "Success",
+      "PARTIAL": "Partial",
+      "FAILED": "Failed"
+    },
+    "sourceTypes": {
+      "NEWS_WEBSITE": "News site",
+      "TIKTOK_ACCOUNT": "TikTok account",
+      "FACEBOOK_PAGE": "Facebook page",
+      "PUBLIC_FIGURE": "Public figure / celebrity",
+      "KOL_KOC_ACCOUNT": "KOL / KOC / creator"
+    },
+    "methods": {
+      "RSS": "RSS",
+      "SITEMAP": "Sitemap",
+      "OFFICIAL_API": "Official API",
+      "AUTHORIZED_INTEGRATION": "Authorized integration",
+      "MANUAL_IMPORT": "Manual import"
+    },
+    "methodHints": {
+      "RSS": "Polls an RSS/Atom feed.",
+      "SITEMAP": "Polls an XML sitemap; titles and summaries are read from each new article page.",
+      "OFFICIAL_API": "Polls a permitted JSON API.",
+      "AUTHORIZED_INTEGRATION": "Uses credentials you are authorized to use.",
+      "MANUAL_IMPORT": "Never polled; posts are imported manually."
+    },
+    "form": {
+      "name": "Source name",
+      "url": "Feed / sitemap / profile URL",
+      "sourceType": "Source type",
+      "interval": "Check every (min)",
+      "reliability": "Reliability (0–1)",
+      "platform": "Platform",
+      "collectionMethod": "Collection method",
+      "showAdvanced": "Show advanced settings",
+      "hideAdvanced": "Hide advanced settings",
+      "scopeToProject": "Only for the current project (unchecked = shared across the organization)"
+    },
+    "add": {
+      "titleDiscover": "Add source",
+      "titleConfigure": "Confirm source settings",
+      "descriptionDiscover": "Paste a homepage, category page, feed, sitemap, or Facebook/TikTok profile URL.",
+      "descriptionConfigure": "Review the detected settings before saving.",
+      "urlPlaceholder": "e.g. https://kenh14.vn or https://znews.vn/giai-tri.html",
+      "detect": "Detect",
+      "detecting": "Detecting…",
+      "detectingHint": "Looking for RSS feeds, sitemaps, and social profiles. This can take up to 30 seconds for sites without RSS or slow sites.",
+      "skipDetection": "Skip detection and enter details manually",
+      "submit": "Add source"
+    },
+    "discovery": {
+      "resultsFor": "Results for",
+      "optionsCount": " ({count} options, best first)",
+      "kindSocial": "Social profile",
+      "kindSitemap": "Sitemap",
+      "kindJsonApi": "JSON API",
+      "kindFeed": "{kind} feed",
+      "recommended": "Recommended",
+      "alreadyAdded": "Already added",
+      "stats": "{count} items • latest {latest} • suggested check every {minutes} min",
+      "autoCollect": "{kind} detected: new items will be collected automatically.",
+      "manualImport": "Manual-import source: it will be tracked but never polled automatically.",
+      "latest": "Latest: {title}"
+    },
+    "edit": {
+      "title": "Edit source: {name}",
+      "titleFallback": "Edit source",
+      "description": "Changes apply from the next poll."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "Projects & Channels",
+      "newProject": "New project",
+      "loadError": "Could not load projects"
+    },
+    "list": {
+      "title": "Newsroom projects",
+      "description": "Select a project to inspect channels and team members.",
+      "currentContext": "Current context",
+      "language": "lang: {language}",
+      "switchContext": "Switch global project context",
+      "editProject": "Edit project",
+      "emptyTitle": "No projects yet",
+      "emptyDescription": "Create your first newsroom project to organize channels, sources, and production teams.",
+      "createProject": "Create project"
+    },
+    "detail": {
+      "selectTitle": "Select a project",
+      "selectDescription": "Choose a project from the list to manage its output channels and assigned team members.",
+      "meta": "Slug: {slug} · Created {date}",
+      "tabs": {
+        "channels": "Channels",
+        "members": "Members"
+      }
+    },
+    "channels": {
+      "intro": "Output channels define platform target, aspect ratio, and default duration.",
+      "add": "Add channel",
+      "loadError": "Could not load channels",
+      "emptyTitle": "No channels configured",
+      "emptyDescription": "Add a YouTube, TikTok, Facebook, Instagram, or generic output channel for this project.",
+      "table": {
+        "channel": "Channel",
+        "aspect": "Aspect ratio",
+        "duration": "Duration"
+      },
+      "durationValue": "{seconds}s"
+    },
+    "members": {
+      "intro": "Assign newsroom roles scoped specifically to this project.",
+      "assign": "Assign member",
+      "loadError": "Could not load members",
+      "removeError": "Could not remove member",
+      "emptyTitle": "No project members assigned",
+      "emptyDescription": "Assign researchers, writers, editors, reviewers, or publishers to collaborate on this project.",
+      "table": {
+        "member": "Member",
+        "role": "Role",
+        "assigned": "Assigned",
+        "remove": "Remove"
+      },
+      "removeTitle": "Remove member assignment"
+    },
+    "projectForm": {
+      "createTitle": "Create newsroom project",
+      "createDescription": "Projects isolate channels, workflows, and team RBAC permissions.",
+      "editTitle": "Edit {name}",
+      "slugDescription": "Slug: {slug}",
+      "createError": "Could not create project",
+      "updateError": "Could not update project",
+      "name": "Project name",
+      "namePlaceholder": "Tech Daily",
+      "slug": "Slug",
+      "defaultLanguage": "Default language",
+      "description": "Description",
+      "descriptionPlaceholder": "Daily AI and software engineering coverage",
+      "isActive": "Project is active",
+      "submitCreate": "Create project"
+    },
+    "channelForm": {
+      "createTitle": "Create output channel",
+      "editTitle": "Edit {name}",
+      "error": "Channel action failed",
+      "name": "Channel name",
+      "namePlaceholder": "Tech Daily Shorts",
+      "aspectRatio": "Aspect ratio",
+      "duration": "Duration (sec)",
+      "isActive": "Channel is active",
+      "submitCreate": "Create channel"
+    },
+    "memberForm": {
+      "title": "Assign project member",
+      "description": "Grant a project-scoped role to a newsroom user.",
+      "error": "Could not assign member",
+      "user": "User",
+      "userId": "User UUID",
+      "role": "Project role",
+      "assigning": "Assigning…",
+      "submit": "Assign role"
+    }
+  },
+  "settings": {
+    "title": "Settings & Governance",
+    "restricted": {
+      "title": "Settings access restricted",
+      "description": "Your current role does not include permissions for Users, RBAC Roles, or Audit Logs."
+    },
+    "tabs": {
+      "users": "Users",
+      "roles": "Roles & RBAC",
+      "audit": "Audit logs"
+    },
+    "users": {
+      "title": "User accounts",
+      "description": "Global user directory. Project-specific roles are assigned per project.",
+      "searchLabel": "Search users",
+      "searchPlaceholder": "Search name or email…",
+      "statusFilterLabel": "Filter users by status",
+      "allStatuses": "All statuses",
+      "newUser": "New user",
+      "loadFailed": "Failed to load users",
+      "emptyTitle": "No users match your filters",
+      "emptyDescription": "Try clearing your search query or create a new user account.",
+      "superuser": "Superuser",
+      "standard": "Standard",
+      "table": {
+        "user": "User",
+        "privilege": "Privilege",
+        "lastLogin": "Last login"
+      }
+    },
+    "roles": {
+      "loadFailed": "Failed to load roles",
+      "permissionCount": "{count} permissions",
+      "systemRole": "System role"
+    },
+    "audit": {
+      "title": "Audit logs",
+      "description": "Immutable trail of authentication, RBAC, and project actions.",
+      "actionFilterLabel": "Filter by action",
+      "actionFilterPlaceholder": "Filter action (e.g. user.login)",
+      "currentProjectOnly": "Current project only",
+      "loadFailed": "Failed to load audit logs",
+      "emptyTitle": "No audit events found",
+      "emptyDescription": "No audit entries match the selected filters.",
+      "table": {
+        "timestamp": "Timestamp",
+        "action": "Action",
+        "resource": "Resource",
+        "ipRequest": "IP / Request ID",
+        "details": "Details"
+      }
+    },
+    "userForm": {
+      "editTitle": "Edit {name}",
+      "createTitle": "Create user account",
+      "saveFailed": "User save failed",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Alex Rivera",
+      "password": "Password",
+      "newPassword": "New password (optional)",
+      "passwordPlaceholder": "Min 8 characters",
+      "newPasswordPlaceholder": "Leave blank to keep current",
+      "accountActive": "Account active",
+      "superuser": "Global superuser (full platform ADMIN privileges)",
+      "createSubmit": "Create user"
+    }
+  },
+  "phases": {
+    "shared": {
+      "roadmapBadge": "Phase {phase} roadmap",
+      "manageProjects": "Manage projects & channels",
+      "limitedAccessTitle": "Limited RBAC access",
+      "limitedAccessBody": "Your active role does not include {permissions}. Backend RBAC will guard these endpoints once enabled.",
+      "limitedAccessBodyProject": "Your active role in {project} does not include {permissions}. Backend RBAC will guard these endpoints once enabled.",
+      "plannedCapabilities": "Planned capabilities",
+      "plannedCapabilitiesDescription": "Aligned with Phase {phase} deliverables in docs/ROADMAP.md",
+      "apiContract": "Backend API contract",
+      "apiContractDescription": "Scheduled endpoints under /api/v1 (Phase {phase})",
+      "activeProject": "Active project context:",
+      "noneSelected": "None selected"
+    },
+    "research": {
+      "description": "Verify clustered events, track conflicting claims, author cited research notes, and promote items to channels.",
+      "deliverables": {
+        "d1": "Evidence matrix linking articles and social posts with canonical citations",
+        "d2": "Claim conflict tracker clearly separating AI-assisted vs human-verified notes",
+        "d3": "Promote verified events into channel-scoped content items"
+      }
+    },
+    "scripts": {
+      "description": "Generate structured scene-by-scene AI drafts, edit manually, compare revisions, and submit for Script Review.",
+      "deliverables": {
+        "d1": "Structured script schema (hook, introduction, scenes, evidence citations, CTA)",
+        "d2": "Immutable script version snapshots with restore and diff history",
+        "d3": "Evidence grounding linked back to verified research notes"
+      }
+    },
+    "voices": {
+      "description": "Synthesize voiceovers from approved scripts using pluggable TTS providers and manage voice assets in S3/MinIO.",
+      "deliverables": {
+        "d1": "Multi-provider TTS selector (OpenAI TTS, ElevenLabs, Google Cloud TTS)",
+        "d2": "Speed, pitch, and pronunciation override controls",
+        "d3": "Audio playback and active voice asset selection for Video Studio"
+      }
+    },
+    "videos": {
+      "description": "Compose declarative multi-track video projects over reusable templates and monitor FFmpeg/Remotion renders.",
+      "deliverables": {
+        "d1": "Template picker supporting 9:16, 16:9, and 1:1 aspect ratios",
+        "d2": "Presigned media asset upload and synchronized caption preview",
+        "d3": "Preview and final render job progress polling from worker-media"
+      }
+    },
+    "reviews": {
+      "description": "Multi-stage editorial approval queue across Research, Script, Voice, Video, and Final Publishing gates.",
+      "deliverables": {
+        "d1": "Filterable queue across RESEARCH_REVIEW, SCRIPT_REVIEW, VOICE_REVIEW, VIDEO_REVIEW, and FINAL_APPROVAL",
+        "d2": "Threaded comments anchored to scenes or media timestamps",
+        "d3": "Immutable decision audit (APPROVED, REVISION_REQUESTED, REJECTED)"
+      }
+    },
+    "publishing": {
+      "description": "Schedule approved videos to authorized channel targets, inspect delivery status, and retry failed jobs.",
+      "deliverables": {
+        "d1": "Authorized channel publishing targets (YouTube OAuth, Webhook, Export Bundle)",
+        "d2": "Scheduled publishing queue with idempotency lock and backoff retries",
+        "d3": "Published post URLs and ready-to-upload export bundle downloads"
+      }
+    }
+  }
+}

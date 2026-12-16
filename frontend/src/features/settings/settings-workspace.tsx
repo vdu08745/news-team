@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorBanner } from "@/components/shared/error-banner";
@@ -45,6 +46,7 @@ import {
   useUsersList,
 } from "@/features/settings/hooks";
 import { useActiveProject, usePermissions } from "@/hooks/use-auth";
+
 import { PERMISSIONS } from "@/lib/rbac";
 import { formatDateTime } from "@/lib/utils";
 import type { UserRead } from "@/types/api";
@@ -52,6 +54,7 @@ import type { UserRead } from "@/types/api";
 type SettingsTab = "users" | "roles" | "audit";
 
 export function SettingsWorkspace() {
+  const t = useTranslations();
   const { can } = usePermissions();
   const canReadUsers = can(PERMISSIONS.USERS_READ);
   const canReadRoles = can(PERMISSIONS.ROLES_READ);
@@ -68,8 +71,8 @@ export function SettingsWorkspace() {
     return (
       <EmptyState
         icon={<Shield className="h-5 w-5" />}
-        title="Settings access restricted"
-        description="Your current role does not include permissions for Users, RBAC Roles, or Audit Logs."
+        title={t("settings.restricted.title")}
+        description={t("settings.restricted.description")}
       />
     );
   }
@@ -79,7 +82,7 @@ export function SettingsWorkspace() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Settings &amp; Governance
+            {t("settings.title")}
           </h1>
         </div>
       </div>
@@ -93,19 +96,19 @@ export function SettingsWorkspace() {
           {canReadUsers ? (
             <TabsTrigger value="users">
               <Users />
-              Users
+              {t("settings.tabs.users")}
             </TabsTrigger>
           ) : null}
           {canReadRoles ? (
             <TabsTrigger value="roles">
               <Shield />
-              Roles &amp; RBAC
+              {t("settings.tabs.roles")}
             </TabsTrigger>
           ) : null}
           {canReadAudit ? (
             <TabsTrigger value="audit">
               <History />
-              Audit logs
+              {t("settings.tabs.audit")}
             </TabsTrigger>
           ) : null}
         </TabsList>
@@ -130,6 +133,7 @@ export function SettingsWorkspace() {
 }
 
 function UsersPanel() {
+  const t = useTranslations();
   const { can } = usePermissions();
   const canWriteUsers = can(PERMISSIONS.USERS_WRITE);
 
@@ -159,10 +163,9 @@ function UsersPanel() {
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>User Accounts</CardTitle>
+          <CardTitle>{t("settings.users.title")}</CardTitle>
           <CardDescription>
-            Global user directory. Project-specific roles are assigned per
-            project.
+            {t("settings.users.description")}
           </CardDescription>
         </div>
 
@@ -170,8 +173,8 @@ function UsersPanel() {
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              aria-label="Search users"
-              placeholder="Search name or email..."
+              aria-label={t("settings.users.searchLabel")}
+              placeholder={t("settings.users.searchPlaceholder")}
               className="h-8 w-52 pl-8 text-xs"
               value={search}
               onChange={(e) => {
@@ -182,7 +185,7 @@ function UsersPanel() {
           </div>
 
           <NativeSelect
-            aria-label="Filter users by status"
+            aria-label={t("settings.users.statusFilterLabel")}
             className="h-8 w-32 text-xs"
             value={statusFilter}
             onChange={(e) => {
@@ -190,15 +193,15 @@ function UsersPanel() {
               setPage(1);
             }}
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="all">{t("settings.users.allStatuses")}</option>
+            <option value="active">{t("common.labels.active")}</option>
+            <option value="inactive">{t("common.labels.inactive")}</option>
           </NativeSelect>
 
           {canWriteUsers ? (
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
-              New User
+              {t("settings.users.newUser")}
             </Button>
           ) : null}
         </div>
@@ -206,7 +209,7 @@ function UsersPanel() {
 
       {usersQuery.error ? (
         <CardContent>
-          <ErrorBanner error={usersQuery.error} title="Failed to load users" />
+          <ErrorBanner error={usersQuery.error} title={t("settings.users.loadFailed")} />
         </CardContent>
       ) : null}
 
@@ -216,8 +219,8 @@ function UsersPanel() {
         <CardContent>
           <EmptyState
             icon={<Users className="h-5 w-5" />}
-            title="No users match your filters"
-            description="Try clearing your search query or create a new user account."
+            title={t("settings.users.emptyTitle")}
+            description={t("settings.users.emptyDescription")}
           />
         </CardContent>
       ) : (
@@ -226,13 +229,13 @@ function UsersPanel() {
             <Table>
               <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                 <TableRow>
-                  <TableHead className="px-5 py-3 font-medium">User</TableHead>
-                  <TableHead className="px-5 py-3 font-medium">Privilege</TableHead>
-                  <TableHead className="px-5 py-3 font-medium">Status</TableHead>
-                  <TableHead className="px-5 py-3 font-medium">Last Login</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">{t("settings.users.table.user")}</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">{t("settings.users.table.privilege")}</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">{t("common.labels.status")}</TableHead>
+                  <TableHead className="px-5 py-3 font-medium">{t("settings.users.table.lastLogin")}</TableHead>
                   {canWriteUsers ? (
                     <TableHead className="px-5 py-3 text-right font-medium">
-                      Actions
+                      {t("common.labels.actions")}
                     </TableHead>
                   ) : null}
                 </TableRow>
@@ -248,9 +251,9 @@ function UsersPanel() {
                     </TableCell>
                     <TableCell className="whitespace-normal px-5 py-3">
                       {user.is_superuser ? (
-                        <Badge variant="purple">Superuser</Badge>
+                        <Badge variant="purple">{t("settings.users.superuser")}</Badge>
                       ) : (
-                        <Badge variant="neutral">Standard</Badge>
+                        <Badge variant="neutral">{t("settings.users.standard")}</Badge>
                       )}
                     </TableCell>
                     <TableCell className="whitespace-normal px-5 py-3">
@@ -267,7 +270,7 @@ function UsersPanel() {
                           onClick={() => setEditingUser(user)}
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          Edit
+                          {t("common.actions.edit")}
                         </Button>
                       </TableCell>
                     ) : null}
@@ -302,13 +305,14 @@ function UsersPanel() {
 }
 
 function RolesPanel() {
+  const t = useTranslations();
   const rolesQuery = useRolesList();
   const roles = rolesQuery.data ?? [];
 
   return (
     <div className="space-y-4">
       {rolesQuery.error ? (
-        <ErrorBanner error={rolesQuery.error} title="Failed to load roles" />
+        <ErrorBanner error={rolesQuery.error} title={t("settings.roles.loadFailed")} />
       ) : null}
 
       {rolesQuery.isLoading ? (
@@ -323,11 +327,11 @@ function RolesPanel() {
                 <div className="flex items-center justify-between gap-2">
                   <RoleBadge role={role.name} />
                   <span className="text-xs text-muted-foreground">
-                    {role.permissions.length} permissions
+                    {t("settings.roles.permissionCount", { count: role.permissions.length })}
                   </span>
                 </div>
                 <CardDescription className="pt-1">
-                  {role.description ?? "System role"}
+                  {role.description ?? t("settings.roles.systemRole")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -352,6 +356,7 @@ function RolesPanel() {
 }
 
 function AuditLogsPanel() {
+  const t = useTranslations();
   const { activeProjectId } = useActiveProject();
   const [scopeToProject, setScopeToProject] = useState(false);
   const [actionFilter, setActionFilter] = useState("");
@@ -370,16 +375,16 @@ function AuditLogsPanel() {
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>Audit Logs</CardTitle>
+          <CardTitle>{t("settings.audit.title")}</CardTitle>
           <CardDescription>
-            Immutable trail of authentication, RBAC, and project actions.
+            {t("settings.audit.description")}
           </CardDescription>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Input
-            aria-label="Filter by action"
-            placeholder="Filter action (e.g. user.login)"
+            aria-label={t("settings.audit.actionFilterLabel")}
+            placeholder={t("settings.audit.actionFilterPlaceholder")}
             className="h-8 w-52 text-xs"
             value={actionFilter}
             onChange={(e) => {
@@ -398,7 +403,7 @@ function AuditLogsPanel() {
                 }}
                 className="h-3.5 w-3.5 rounded border-border text-primary"
               />
-              Current project only
+              {t("settings.audit.currentProjectOnly")}
             </label>
           ) : null}
         </div>
@@ -408,7 +413,7 @@ function AuditLogsPanel() {
         <CardContent>
           <ErrorBanner
             error={logsQuery.error}
-            title="Failed to load audit logs"
+            title={t("settings.audit.loadFailed")}
           />
         </CardContent>
       ) : null}
@@ -419,8 +424,8 @@ function AuditLogsPanel() {
         <CardContent>
           <EmptyState
             icon={<History className="h-5 w-5" />}
-            title="No audit events found"
-            description="No audit entries match the selected filters."
+            title={t("settings.audit.emptyTitle")}
+            description={t("settings.audit.emptyDescription")}
           />
         </CardContent>
       ) : (
@@ -429,11 +434,11 @@ function AuditLogsPanel() {
             <Table>
               <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                 <TableRow>
-                  <TableHead className="px-4 py-3 font-medium">Timestamp</TableHead>
-                  <TableHead className="px-4 py-3 font-medium">Action</TableHead>
-                  <TableHead className="px-4 py-3 font-medium">Resource</TableHead>
-                  <TableHead className="px-4 py-3 font-medium">IP / Request ID</TableHead>
-                  <TableHead className="px-4 py-3 font-medium">Details</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">{t("settings.audit.table.timestamp")}</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">{t("settings.audit.table.action")}</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">{t("settings.audit.table.resource")}</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">{t("settings.audit.table.ipRequest")}</TableHead>
+                  <TableHead className="px-4 py-3 font-medium">{t("settings.audit.table.details")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -492,6 +497,7 @@ function UserFormModal({
   user?: UserRead;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   const createMutation = useCreateUser();
   const updateMutation = useUpdateUser();
   const isEditing = Boolean(user);
@@ -540,16 +546,20 @@ function UserFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={isEditing ? `Edit ${user?.full_name}` : "Create User Account"}
+      title={
+        isEditing
+          ? t("settings.userForm.editTitle", { name: user?.full_name ?? "" })
+          : t("settings.userForm.createTitle")
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {activeError ? (
-          <ErrorBanner error={activeError} title="User save failed" />
+          <ErrorBanner error={activeError} title={t("settings.userForm.saveFailed")} />
         ) : null}
 
         {!isEditing ? (
           <div className="space-y-1.5">
-            <Label htmlFor="user-email">Email</Label>
+            <Label htmlFor="user-email">{t("common.labels.email")}</Label>
             <Input
               id="user-email"
               type="email"
@@ -562,11 +572,11 @@ function UserFormModal({
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="user-fullname">Full Name</Label>
+          <Label htmlFor="user-fullname">{t("settings.userForm.fullName")}</Label>
           <Input
             id="user-fullname"
             required
-            placeholder="Alex Rivera"
+            placeholder={t("settings.userForm.fullNamePlaceholder")}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
           />
@@ -574,14 +584,18 @@ function UserFormModal({
 
         <div className="space-y-1.5">
           <Label htmlFor="user-password">
-            {isEditing ? "New Password (optional)" : "Password"}
+            {isEditing ? t("settings.userForm.newPassword") : t("settings.userForm.password")}
           </Label>
           <Input
             id="user-password"
             type="password"
             required={!isEditing}
             minLength={8}
-            placeholder={isEditing ? "Leave blank to keep current" : "Min 8 chars"}
+            placeholder={
+              isEditing
+                ? t("settings.userForm.newPasswordPlaceholder")
+                : t("settings.userForm.passwordPlaceholder")
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -595,7 +609,7 @@ function UserFormModal({
               onChange={(e) => setIsActive(e.target.checked)}
               className="h-4 w-4 rounded border-border text-primary"
             />
-            Account active
+            {t("settings.userForm.accountActive")}
           </label>
           <label className="flex items-center gap-2 text-sm text-foreground/90">
             <input
@@ -604,20 +618,20 @@ function UserFormModal({
               onChange={(e) => setIsSuperuser(e.target.checked)}
               className="h-4 w-4 rounded border-border text-primary"
             />
-            Global Superuser (full platform ADMIN privileges)
+            {t("settings.userForm.superuser")}
           </label>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="submit" disabled={isPending}>
             {isPending
-              ? "Saving..."
+              ? t("common.actions.saving")
               : isEditing
-                ? "Save Changes"
-                : "Create User"}
+                ? t("common.actions.saveChanges")
+                : t("settings.userForm.createSubmit")}
           </Button>
         </div>
       </form>
